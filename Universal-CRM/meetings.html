@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meetings | Universal CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fa-solid fa-chart-line"></i></div>
+        <span class="sidebar-brand">Universal CRM</span>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-footer">
+        <a href="login.html" class="nav-item"><i class="fa-solid fa-right-from-bracket"></i><span class="nav-label">Logout</span></a>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><i class="fa-solid fa-chevron-left"></i></button>
+    </aside>
+    <div class="main-content">
+      <header class="top-navbar" id="topNavbar"></header>
+      <main class="page-content">
+        <div class="page-header flex items-center justify-between animate-fade-in">
+          <div>
+            <div class="breadcrumb"><a href="index.html">Dashboard</a> <i class="fa-solid fa-chevron-right" style="font-size:10px"></i> <span>Meetings</span></div>
+            <h1 class="page-title">Meetings</h1>
+            <p class="page-subtitle">Schedule and manage your meetings</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+          <!-- Schedule Form -->
+          <div class="card animate-fade-in-up">
+            <div class="card-header"><h2 class="card-title">Schedule Meeting</h2></div>
+            <div class="card-body">
+              <form aria-label="Schedule meeting form">
+                <div class="form-group">
+                  <label class="form-label" for="meeting-title">Meeting Title</label>
+                  <input type="text" id="meeting-title" class="form-input" placeholder="Enter meeting title">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="meeting-date">Date</label>
+                  <input type="date" id="meeting-date" class="form-input" value="2026-06-30">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="form-group">
+                    <label class="form-label" for="meeting-time">Time</label>
+                    <input type="time" id="meeting-time" class="form-input" value="10:00">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="meeting-duration">Duration</label>
+                    <select id="meeting-duration" class="form-select">
+                      <option>30 minutes</option>
+                      <option>45 minutes</option>
+                      <option selected>1 hour</option>
+                      <option>2 hours</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="meeting-location">Location</label>
+                  <input type="text" id="meeting-location" class="form-input" placeholder="Zoom, Google Meet, or Room">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="meeting-participants">Participants</label>
+                  <select id="meeting-participants" class="form-select" aria-label="Select participants">
+                    <option>Sarah Mitchell</option>
+                    <option>James Wilson</option>
+                    <option>Emily Chen</option>
+                    <option>David Park</option>
+                    <option>Lisa Wang</option>
+                  </select>
+                </div>
+                <button type="button" class="btn btn-primary w-full"><i class="fa-solid fa-calendar-plus"></i> Schedule Meeting</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Upcoming Meetings -->
+          <div style="grid-column:span 2">
+            <div class="card animate-fade-in-up">
+              <div class="card-header">
+                <h2 class="card-title">Upcoming Meetings</h2>
+                <span class="badge badge-primary" id="meetingCount"></span>
+              </div>
+              <div class="card-body" id="meetingsList"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer class="app-footer">&copy; 2026 Universal CRM. All rights reserved.</footer>
+    </div>
+  </div>
+
+  <script src="assets/js/dummy-data.js"></script>
+  <script src="assets/js/sidebar.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      CRMApp.init('meetings');
+      document.getElementById('meetingCount').textContent = CRMData.meetings.length + ' scheduled';
+      document.getElementById('meetingsList').innerHTML = CRMData.meetings.map(m => `
+        <div class="card card-hover-lift" style="padding:20px;margin-bottom:16px;border-left:4px solid ${m.type === 'client' ? '#2563EB' : '#7C3AED'}">
+          <div class="flex items-center justify-between" style="margin-bottom:12px">
+            <div>
+              <h3 style="font-size:16px;font-weight:600;margin:0 0 4px">${m.title}</h3>
+              <span class="badge ${m.type === 'client' ? 'badge-primary' : 'badge-secondary'}">${m.type === 'client' ? 'Client Meeting' : 'Internal'}</span>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:600;font-size:14px">${m.date}</div>
+              <div style="font-size:13px;color:var(--text-secondary)">${m.time} · ${m.duration}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4" style="font-size:13px;color:var(--text-secondary)">
+            <span><i class="fa-solid fa-location-dot"></i> ${m.location}</span>
+          </div>
+          <div style="margin-top:12px">
+            <span style="font-size:13px;color:var(--text-secondary)">Participants:</span>
+            <div class="flex gap-2" style="margin-top:8px;flex-wrap:wrap">
+              ${m.participants.map(p => `
+                <span class="badge badge-secondary"><i class="fa-solid fa-user" style="margin-right:4px"></i>${p}</span>
+              `).join('')}
+            </div>
+          </div>
+          <div class="flex gap-2" style="margin-top:16px">
+            <button class="btn btn-sm btn-primary"><i class="fa-solid fa-video"></i> Join</button>
+            <button class="btn btn-sm btn-secondary"><i class="fa-solid fa-pen"></i> Edit</button>
+            <button class="btn btn-sm btn-secondary"><i class="fa-solid fa-trash"></i> Cancel</button>
+          </div>
+        </div>`).join('');
+    });
+  </script>
+</body>
+</html>

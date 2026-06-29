@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customers | Universal CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fa-solid fa-chart-line"></i></div>
+        <span class="sidebar-brand">Universal CRM</span>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-footer">
+        <a href="login.html" class="nav-item"><i class="fa-solid fa-right-from-bracket"></i><span class="nav-label">Logout</span></a>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><i class="fa-solid fa-chevron-left"></i></button>
+    </aside>
+    <div class="main-content">
+      <header class="top-navbar" id="topNavbar"></header>
+      <main class="page-content">
+        <div class="page-header flex items-center justify-between animate-fade-in">
+          <div>
+            <div class="breadcrumb"><a href="index.html">Dashboard</a> <i class="fa-solid fa-chevron-right" style="font-size:10px"></i> <span>Customers</span></div>
+            <h1 class="page-title">Customers</h1>
+            <p class="page-subtitle">Manage and track all your customer relationships</p>
+          </div>
+          <button class="btn btn-primary" data-modal-open="addCustomerModal"><i class="fa-solid fa-plus"></i> Add Customer</button>
+        </div>
+
+        <div class="card animate-fade-in-up">
+          <div class="card-header">
+            <div class="flex items-center gap-3" style="flex:1">
+              <div class="navbar-search" style="max-width:320px;margin:0">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="customerSearch" placeholder="Search customers..." aria-label="Search customers">
+              </div>
+              <select class="form-select" id="statusFilter" style="width:auto" aria-label="Filter by status">
+                <option value="">All Status</option>
+                <option value="active">Active</option>
+                <option value="pending">Pending</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+            <span class="text-secondary" style="font-size:14px" id="customerCount"></span>
+          </div>
+          <div class="card-body" style="padding:0">
+            <div class="table-wrapper">
+              <table class="data-table" id="customersTable">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Contact</th>
+                    <th>Email</th>
+                    <th>Company</th>
+                    <th>Revenue</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="customersBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-footer flex items-center justify-between">
+            <span class="text-secondary" style="font-size:13px">Showing 1-8 of 2,847 customers</span>
+            <div class="pagination" role="navigation" aria-label="Pagination">
+              <button class="pagination-btn" disabled aria-label="Previous page"><i class="fa-solid fa-chevron-left"></i></button>
+              <button class="pagination-btn active" aria-label="Page 1">1</button>
+              <button class="pagination-btn" aria-label="Page 2">2</button>
+              <button class="pagination-btn" aria-label="Page 3">3</button>
+              <button class="pagination-btn" aria-label="Next page"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer class="app-footer">&copy; 2026 Universal CRM. All rights reserved.</footer>
+    </div>
+  </div>
+
+  <!-- Add Customer Modal -->
+  <div class="modal-overlay" id="addCustomerModal" role="dialog" aria-labelledby="modalTitle" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle" style="margin:0;font-size:18px">Add New Customer</h2>
+        <button class="navbar-btn" data-modal-close aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">Company Name</label><input type="text" class="form-input" placeholder="Enter company name"></div>
+        <div class="form-group"><label class="form-label">Contact Person</label><input type="text" class="form-input" placeholder="Full name"></div>
+        <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" placeholder="email@company.com"></div>
+        <div class="form-group"><label class="form-label">Phone</label><input type="tel" class="form-input" placeholder="+1 (555) 000-0000"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-modal-close>Cancel</button>
+        <button class="btn btn-primary">Save Customer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/dummy-data.js"></script>
+  <script src="assets/js/sidebar.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      CRMApp.init('customers');
+      renderCustomers(CRMData.customers);
+      document.getElementById('customerSearch').addEventListener('input', filterCustomers);
+      document.getElementById('statusFilter').addEventListener('change', filterCustomers);
+    });
+
+    function renderCustomers(customers) {
+      const tbody = document.getElementById('customersBody');
+      document.getElementById('customerCount').textContent = customers.length + ' results';
+      tbody.innerHTML = customers.map(c => `
+        <tr>
+          <td>
+            <div class="flex items-center gap-3">
+              <div class="table-avatar" style="background:${c.color}">${c.avatar}</div>
+              <div><strong>${c.name}</strong><div style="font-size:12px;color:var(--text-secondary)">Joined ${c.joined}</div></div>
+            </div>
+          </td>
+          <td>${c.contact}</td>
+          <td>${c.email}</td>
+          <td>${c.company}</td>
+          <td><strong>${c.revenue}</strong></td>
+          <td>${CRMApp.getStatusBadge(c.status)}</td>
+          <td>
+            <div class="flex gap-2">
+              <a href="customer-profile.html" class="btn btn-sm btn-secondary btn-icon" data-tooltip="View Profile" aria-label="View ${c.name}"><i class="fa-solid fa-eye"></i></a>
+              <button class="btn btn-sm btn-secondary btn-icon" data-tooltip="Edit" aria-label="Edit ${c.name}"><i class="fa-solid fa-pen"></i></button>
+              <button class="btn btn-sm btn-secondary btn-icon" data-tooltip="Delete" aria-label="Delete ${c.name}"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </td>
+        </tr>`).join('');
+    }
+
+    function filterCustomers() {
+      const search = document.getElementById('customerSearch').value.toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      const filtered = CRMData.customers.filter(c => {
+        const matchSearch = c.name.toLowerCase().includes(search) || c.contact.toLowerCase().includes(search) || c.email.toLowerCase().includes(search);
+        const matchStatus = !status || c.status === status;
+        return matchSearch && matchStatus;
+      });
+      renderCustomers(filtered);
+    }
+  </script>
+</body>
+</html>

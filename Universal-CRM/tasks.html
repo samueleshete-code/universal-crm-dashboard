@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tasks | Universal CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fa-solid fa-chart-line"></i></div>
+        <span class="sidebar-brand">Universal CRM</span>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-footer">
+        <a href="login.html" class="nav-item"><i class="fa-solid fa-right-from-bracket"></i><span class="nav-label">Logout</span></a>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><i class="fa-solid fa-chevron-left"></i></button>
+    </aside>
+    <div class="main-content">
+      <header class="top-navbar" id="topNavbar"></header>
+      <main class="page-content">
+        <div class="page-header flex items-center justify-between animate-fade-in">
+          <div>
+            <div class="breadcrumb"><a href="index.html">Dashboard</a> <i class="fa-solid fa-chevron-right" style="font-size:10px"></i> <span>Tasks</span></div>
+            <h1 class="page-title">Task Board</h1>
+            <p class="page-subtitle">Drag and drop tasks to update their status</p>
+          </div>
+          <button class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Task</button>
+        </div>
+
+        <div class="kanban-board animate-fade-in-up" id="kanbanBoard"></div>
+      </main>
+      <footer class="app-footer">&copy; 2026 Universal CRM. All rights reserved.</footer>
+    </div>
+  </div>
+
+  <script src="assets/js/dummy-data.js"></script>
+  <script src="assets/js/sidebar.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      CRMApp.init('tasks');
+      renderKanban();
+      CRMApp.initKanban();
+    });
+
+    const columns = [
+      { key: 'todo', label: 'To Do', icon: 'fa-circle', color: '#64748B' },
+      { key: 'inProgress', label: 'In Progress', icon: 'fa-spinner', color: '#2563EB' },
+      { key: 'review', label: 'Review', icon: 'fa-eye', color: '#F59E0B' },
+      { key: 'completed', label: 'Completed', icon: 'fa-check-circle', color: '#22C55E' }
+    ];
+
+    function renderKanban() {
+      document.getElementById('kanbanBoard').innerHTML = columns.map(col => {
+        const tasks = CRMData.tasks[col.key];
+        return `
+          <div class="kanban-column" data-column="${col.key}">
+            <div class="kanban-column-header">
+              <span class="kanban-column-title">
+                <i class="fa-solid ${col.icon}" style="color:${col.color}"></i>
+                ${col.label}
+              </span>
+              <span class="kanban-count">${tasks.length}</span>
+            </div>
+            <div class="kanban-cards">
+              ${tasks.map(t => `
+                <div class="kanban-card" draggable="true">
+                  <div class="flex items-center justify-between" style="margin-bottom:8px">
+                    ${CRMApp.getPriorityBadge(t.priority)}
+                    <span style="font-size:12px;color:var(--text-secondary)"><i class="fa-solid fa-calendar"></i> ${t.due}</span>
+                  </div>
+                  <h4 style="font-size:14px;font-weight:600;margin:0 0 6px">${t.title}</h4>
+                  <p style="font-size:13px;color:var(--text-secondary);margin:0 0 12px">${t.description}</p>
+                  <div class="flex items-center justify-between">
+                    <div class="flex gap-1">
+                      ${t.tags.map(tag => `<span class="badge badge-secondary" style="font-size:11px">${tag}</span>`).join('')}
+                    </div>
+                    <div class="profile-avatar" style="width:28px;height:28px;font-size:10px" title="${t.assignee}">
+                      ${t.assignee.split(' ').map(n=>n[0]).join('')}
+                    </div>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

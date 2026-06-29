@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications | Universal CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+  <style>
+    .notification-item { display:flex; gap:16px; padding:20px 24px; border-bottom:1px solid var(--border); transition:var(--transition); cursor:pointer; }
+    .notification-item:hover { background:var(--background); }
+    .notification-item.unread { background:rgba(37,99,235,0.04); border-left:3px solid var(--primary); }
+    .notification-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fa-solid fa-chart-line"></i></div>
+        <span class="sidebar-brand">Universal CRM</span>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-footer">
+        <a href="login.html" class="nav-item"><i class="fa-solid fa-right-from-bracket"></i><span class="nav-label">Logout</span></a>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><i class="fa-solid fa-chevron-left"></i></button>
+    </aside>
+    <div class="main-content">
+      <header class="top-navbar" id="topNavbar"></header>
+      <main class="page-content">
+        <div class="page-header flex items-center justify-between animate-fade-in">
+          <div>
+            <div class="breadcrumb"><a href="index.html">Dashboard</a> <i class="fa-solid fa-chevron-right" style="font-size:10px"></i> <span>Notifications</span></div>
+            <h1 class="page-title">Notifications</h1>
+            <p class="page-subtitle">Stay updated with your latest activity</p>
+          </div>
+          <button class="btn btn-secondary" id="markAllRead"><i class="fa-solid fa-check-double"></i> Mark All as Read</button>
+        </div>
+
+        <div class="card animate-fade-in-up">
+          <div class="card-header">
+            <h2 class="card-title">All Notifications</h2>
+            <span class="badge badge-primary" id="unreadBadge"></span>
+          </div>
+          <div class="card-body" style="padding:0" id="notificationsList" role="list"></div>
+        </div>
+      </main>
+      <footer class="app-footer">&copy; 2026 Universal CRM. All rights reserved.</footer>
+    </div>
+  </div>
+
+  <script src="assets/js/dummy-data.js"></script>
+  <script src="assets/js/sidebar.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      CRMApp.init('notifications');
+      renderNotifications();
+
+      document.getElementById('markAllRead').addEventListener('click', () => {
+        document.querySelectorAll('.notification-item').forEach(item => item.classList.remove('unread'));
+        document.getElementById('unreadBadge').textContent = '0 unread';
+        CRMApp.markAllNotificationsRead();
+      });
+    });
+
+    const typeColors = {
+      lead: { bg: '#DBEAFE', color: '#2563EB' },
+      meeting: { bg: '#DCFCE7', color: '#22C55E' },
+      task: { bg: '#FEF3C7', color: '#F59E0B' },
+      customer: { bg: '#EDE9FE', color: '#7C3AED' },
+      report: { bg: '#FEE2E2', color: '#EF4444' },
+      payment: { bg: '#DCFCE7', color: '#059669' }
+    };
+
+    function renderNotifications() {
+      const unread = CRMData.notifications.filter(n => !n.read).length;
+      document.getElementById('unreadBadge').textContent = unread + ' unread';
+
+      document.getElementById('notificationsList').innerHTML = CRMData.notifications.map(n => {
+        const colors = typeColors[n.type] || typeColors.lead;
+        return `
+          <div class="notification-item ${n.read ? '' : 'unread'}" role="listitem" tabindex="0">
+            <div class="notification-icon" style="background:${colors.bg};color:${colors.color}">
+              <i class="fa-solid ${n.icon}"></i>
+            </div>
+            <div style="flex:1">
+              <div class="flex items-center justify-between">
+                <strong style="font-size:15px">${n.title}</strong>
+                <span style="font-size:12px;color:var(--text-secondary)">${n.time}</span>
+              </div>
+              <p style="margin:4px 0 0;font-size:14px;color:var(--text-secondary)">${n.message}</p>
+            </div>
+            ${!n.read ? '<span class="navbar-badge" style="position:static;margin-top:8px"></span>' : ''}
+          </div>`;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

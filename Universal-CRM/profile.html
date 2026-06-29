@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile | Universal CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+  <style>
+    .skill-tag { display:inline-flex; padding:6px 14px; background:var(--primary-light); color:var(--primary); border-radius:20px; font-size:13px; font-weight:500; }
+    .social-link { width:40px; height:40px; border-radius:10px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--text-secondary); text-decoration:none; transition:var(--transition); }
+    .social-link:hover { background:var(--primary); color:white; border-color:var(--primary); }
+    .profile-cover { height:160px; background:linear-gradient(135deg,#2563EB,#7C3AED); border-radius:20px 20px 0 0; }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fa-solid fa-chart-line"></i></div>
+        <span class="sidebar-brand">Universal CRM</span>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-footer">
+        <a href="login.html" class="nav-item"><i class="fa-solid fa-right-from-bracket"></i><span class="nav-label">Logout</span></a>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><i class="fa-solid fa-chevron-left"></i></button>
+    </aside>
+    <div class="main-content">
+      <header class="top-navbar" id="topNavbar"></header>
+      <main class="page-content">
+        <div class="card animate-fade-in-up" style="overflow:hidden;margin-bottom:24px">
+          <div class="profile-cover"></div>
+          <div class="card-body" style="margin-top:-60px">
+            <div class="flex items-end justify-between" style="flex-wrap:wrap;gap:16px">
+              <div class="flex items-end gap-4">
+                <div class="profile-avatar" id="userAvatar" style="width:120px;height:120px;font-size:40px;border:4px solid var(--card);border-radius:24px"></div>
+                <div style="padding-bottom:8px">
+                  <h1 id="userName" style="font-size:28px;font-weight:700;margin:0 0 4px"></h1>
+                  <p id="userRole" style="margin:0;color:var(--text-secondary);font-size:16px"></p>
+                  <div class="flex items-center gap-2" style="margin-top:8px;font-size:14px;color:var(--text-secondary)">
+                    <i class="fa-solid fa-location-dot"></i> <span id="userLocation"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <a href="settings.html" class="btn btn-secondary"><i class="fa-solid fa-pen"></i> Edit Profile</a>
+                <button class="btn btn-primary"><i class="fa-solid fa-share"></i> Share</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+          <div style="grid-column:span 1">
+            <div class="card animate-fade-in-up" style="margin-bottom:24px">
+              <div class="card-header"><h2 class="card-title">About</h2></div>
+              <div class="card-body">
+                <p id="userBio" style="font-size:14px;color:var(--text-secondary);margin:0 0 20px;line-height:1.7"></p>
+                <div style="font-size:14px">
+                  <div class="flex items-center gap-3" style="padding:10px 0;border-bottom:1px solid var(--border)">
+                    <i class="fa-solid fa-envelope text-secondary"></i>
+                    <span id="userEmail"></span>
+                  </div>
+                  <div class="flex items-center gap-3" style="padding:10px 0">
+                    <i class="fa-solid fa-phone text-secondary"></i>
+                    <span id="userPhone"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card animate-fade-in-up" style="margin-bottom:24px">
+              <div class="card-header"><h2 class="card-title">Skills</h2></div>
+              <div class="card-body">
+                <div class="flex gap-2" style="flex-wrap:wrap" id="skillsContainer"></div>
+              </div>
+            </div>
+
+            <div class="card animate-fade-in-up">
+              <div class="card-header"><h2 class="card-title">Social Links</h2></div>
+              <div class="card-body">
+                <div class="flex gap-3">
+                  <a href="#" class="social-link" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                  <a href="#" class="social-link" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a>
+                  <a href="#" class="social-link" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="grid-column:span 2">
+            <div class="card animate-fade-in-up">
+              <div class="card-header"><h2 class="card-title">Recent Activity</h2></div>
+              <div class="card-body">
+                <div class="timeline" id="userActivity"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4" style="margin-top:24px">
+              <div class="stat-card animate-fade-in-up">
+                <div class="stat-card-value" data-count="156">0</div>
+                <div class="stat-card-label">Leads Managed</div>
+              </div>
+              <div class="stat-card animate-fade-in-up">
+                <div class="stat-card-value" data-count="847250" data-prefix="$" data-currency="true">$0</div>
+                <div class="stat-card-label">Revenue Generated</div>
+              </div>
+              <div class="stat-card animate-fade-in-up">
+                <div class="stat-card-value" data-count="94" data-suffix="%">0%</div>
+                <div class="stat-card-label">Performance Score</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer class="app-footer">&copy; 2026 Universal CRM. All rights reserved.</footer>
+    </div>
+  </div>
+
+  <script src="assets/js/dummy-data.js"></script>
+  <script src="assets/js/sidebar.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      CRMApp.init('profile');
+      const u = CRMData.user;
+
+      document.getElementById('userAvatar').textContent = u.avatar;
+      document.getElementById('userName').textContent = u.name;
+      document.getElementById('userRole').textContent = u.role;
+      document.getElementById('userLocation').textContent = u.location;
+      document.getElementById('userBio').textContent = u.bio;
+      document.getElementById('userEmail').textContent = u.email;
+      document.getElementById('userPhone').textContent = u.phone;
+
+      document.getElementById('skillsContainer').innerHTML = u.skills.map(s =>
+        `<span class="skill-tag">${s}</span>`).join('');
+
+      document.getElementById('userActivity').innerHTML = CRMData.activities.map(a => `
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background:${a.color}"></div>
+          <div class="timeline-content">
+            <div class="timeline-time">${a.time}</div>
+            <strong>${a.action}</strong>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--text-secondary)">${a.detail}</p>
+          </div>
+        </div>`).join('');
+    });
+  </script>
+</body>
+</html>

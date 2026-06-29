@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leads | Universal CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fa-solid fa-chart-line"></i></div>
+        <span class="sidebar-brand">Universal CRM</span>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-footer">
+        <a href="login.html" class="nav-item"><i class="fa-solid fa-right-from-bracket"></i><span class="nav-label">Logout</span></a>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><i class="fa-solid fa-chevron-left"></i></button>
+    </aside>
+    <div class="main-content">
+      <header class="top-navbar" id="topNavbar"></header>
+      <main class="page-content">
+        <div class="page-header flex items-center justify-between animate-fade-in">
+          <div>
+            <div class="breadcrumb"><a href="index.html">Dashboard</a> <i class="fa-solid fa-chevron-right" style="font-size:10px"></i> <span>Leads</span></div>
+            <h1 class="page-title">Leads Pipeline</h1>
+            <p class="page-subtitle">Track and manage your sales pipeline</p>
+          </div>
+          <button class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Lead</button>
+        </div>
+
+        <!-- Pipeline Stats -->
+        <div class="grid grid-cols-4 gap-4" style="margin-bottom:24px">
+          <div class="stat-card animate-fade-in-up stagger-1">
+            <div class="stat-card-value" data-count="156">0</div>
+            <div class="stat-card-label">Total Leads</div>
+          </div>
+          <div class="stat-card animate-fade-in-up stagger-2">
+            <div class="stat-card-value" data-count="546700" data-prefix="$" data-currency="true">$0</div>
+            <div class="stat-card-label">Pipeline Value</div>
+          </div>
+          <div class="stat-card animate-fade-in-up stagger-3">
+            <div class="stat-card-value" data-count="34">0</div>
+            <div class="stat-card-label">Won This Month</div>
+          </div>
+          <div class="stat-card animate-fade-in-up stagger-4">
+            <div class="stat-card-value" data-count="68" data-suffix="%">0%</div>
+            <div class="stat-card-label">Conversion Rate</div>
+          </div>
+        </div>
+
+        <!-- Pipeline Board -->
+        <div class="pipeline animate-fade-in-up" id="pipelineBoard"></div>
+
+        <!-- Lead Cards Grid -->
+        <div class="card animate-fade-in-up" style="margin-top:24px">
+          <div class="card-header">
+            <h2 class="card-title">All Leads</h2>
+            <div class="flex gap-2">
+              <select class="form-select" style="width:auto;padding:6px 12px;font-size:13px" aria-label="Filter priority">
+                <option>All Priority</option>
+                <option>High</option>
+                <option>Medium</option>
+                <option>Low</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="grid grid-cols-3 gap-4" id="leadsGrid"></div>
+          </div>
+        </div>
+      </main>
+      <footer class="app-footer">&copy; 2026 Universal CRM. All rights reserved.</footer>
+    </div>
+  </div>
+
+  <script src="assets/js/dummy-data.js"></script>
+  <script src="assets/js/sidebar.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      CRMApp.init('leads');
+      renderPipeline();
+      renderLeadCards();
+    });
+
+    const stages = [
+      { key: 'lead', label: 'New Lead', color: '#64748B' },
+      { key: 'contact', label: 'Contacted', color: '#F59E0B' },
+      { key: 'qualified', label: 'Qualified', color: '#2563EB' },
+      { key: 'proposal', label: 'Proposal', color: '#7C3AED' },
+      { key: 'negotiation', label: 'Negotiation', color: '#0891B2' },
+      { key: 'closed', label: 'Closed Won', color: '#22C55E' }
+    ];
+
+    function renderPipeline() {
+      const board = document.getElementById('pipelineBoard');
+      board.innerHTML = stages.map(stage => {
+        const leads = CRMData.leads.filter(l => l.stage === stage.key);
+        return `
+          <div class="pipeline-stage">
+            <div class="kanban-column">
+              <div class="kanban-column-header">
+                <span class="kanban-column-title">
+                  <span style="width:8px;height:8px;border-radius:50%;background:${stage.color};display:inline-block"></span>
+                  ${stage.label}
+                </span>
+                <span class="kanban-count">${leads.length}</span>
+              </div>
+              ${leads.map(l => `
+                <div class="kanban-card card-hover-lift">
+                  <div class="flex items-center gap-2" style="margin-bottom:8px">
+                    <div class="table-avatar" style="width:28px;height:28px;font-size:11px;background:${l.color}">${l.avatar}</div>
+                    <strong style="font-size:13px">${l.company}</strong>
+                  </div>
+                  <p style="font-size:13px;margin:0 0 8px;color:var(--text-secondary)">${l.name}</p>
+                  <div class="flex items-center justify-between">
+                    <strong class="text-primary">${l.value}</strong>
+                    ${CRMApp.getPriorityBadge(l.priority)}
+                  </div>
+                  <div style="margin-top:8px;font-size:12px;color:var(--text-secondary)">
+                    <i class="fa-solid fa-user"></i> ${l.assignee}
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderLeadCards() {
+      document.getElementById('leadsGrid').innerHTML = CRMData.leads.map(l => `
+        <div class="card card-hover-lift" style="padding:20px">
+          <div class="flex items-center justify-between" style="margin-bottom:12px">
+            <div class="flex items-center gap-3">
+              <div class="table-avatar" style="background:${l.color}">${l.avatar}</div>
+              <div>
+                <strong style="font-size:15px">${l.name}</strong>
+                <div style="font-size:13px;color:var(--text-secondary)">${l.company}</div>
+              </div>
+            </div>
+            ${CRMApp.getPriorityBadge(l.priority)}
+          </div>
+          <div style="font-size:24px;font-weight:700;color:var(--primary);margin-bottom:12px">${l.value}</div>
+          <div class="flex items-center justify-between">
+            ${CRMApp.getStatusBadge(l.status)}
+            <div class="flex items-center gap-2">
+              <div class="profile-avatar" style="width:28px;height:28px;font-size:11px">${l.assignee.split(' ').map(n=>n[0]).join('')}</div>
+              <select class="form-select" style="width:auto;padding:4px 8px;font-size:12px" aria-label="Assign employee">
+                <option>${l.assignee}</option>
+                ${CRMData.employees.map(e => `<option>${e.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+  </script>
+</body>
+</html>

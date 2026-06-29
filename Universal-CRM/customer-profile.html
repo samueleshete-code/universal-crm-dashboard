@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Profile | Universal CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fa-solid fa-chart-line"></i></div>
+        <span class="sidebar-brand">Universal CRM</span>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-footer">
+        <a href="login.html" class="nav-item"><i class="fa-solid fa-right-from-bracket"></i><span class="nav-label">Logout</span></a>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><i class="fa-solid fa-chevron-left"></i></button>
+    </aside>
+    <div class="main-content">
+      <header class="top-navbar" id="topNavbar"></header>
+      <main class="page-content">
+        <div class="page-header animate-fade-in">
+          <div class="breadcrumb"><a href="index.html">Dashboard</a> <i class="fa-solid fa-chevron-right" style="font-size:10px"></i> <a href="customers.html">Customers</a> <i class="fa-solid fa-chevron-right" style="font-size:10px"></i> <span id="breadcrumbName">Profile</span></div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+          <!-- Profile Card -->
+          <div class="card animate-fade-in-up" style="grid-column:span 1">
+            <div class="card-body" style="text-align:center;padding:32px 24px">
+              <div id="profileAvatar" class="table-avatar" style="width:96px;height:96px;font-size:32px;margin:0 auto 16px;border-radius:20px"></div>
+              <h2 id="profileName" style="font-size:22px;font-weight:700;margin:0 0 4px"></h2>
+              <p id="profilePosition" class="text-secondary" style="margin:0 0 8px"></p>
+              <div id="profileStatus" style="margin-bottom:20px"></div>
+              <div style="text-align:left">
+                <div class="flex items-center gap-3" style="padding:10px 0;border-bottom:1px solid var(--border)">
+                  <i class="fa-solid fa-envelope text-secondary"></i>
+                  <span id="profileEmail" style="font-size:14px"></span>
+                </div>
+                <div class="flex items-center gap-3" style="padding:10px 0;border-bottom:1px solid var(--border)">
+                  <i class="fa-solid fa-phone text-secondary"></i>
+                  <span id="profilePhone" style="font-size:14px"></span>
+                </div>
+                <div class="flex items-center gap-3" style="padding:10px 0;border-bottom:1px solid var(--border)">
+                  <i class="fa-solid fa-building text-secondary"></i>
+                  <span id="profileCompany" style="font-size:14px"></span>
+                </div>
+                <div class="flex items-center gap-3" style="padding:10px 0">
+                  <i class="fa-solid fa-location-dot text-secondary"></i>
+                  <span id="profileAddress" style="font-size:14px"></span>
+                </div>
+              </div>
+              <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div style="background:var(--background);padding:16px;border-radius:12px">
+                  <div style="font-size:12px;color:var(--text-secondary)">Total Revenue</div>
+                  <div id="profileRevenue" style="font-size:20px;font-weight:700;margin-top:4px"></div>
+                </div>
+                <div style="background:var(--background);padding:16px;border-radius:12px">
+                  <div style="font-size:12px;color:var(--text-secondary)">Customer Since</div>
+                  <div id="profileJoined" style="font-size:14px;font-weight:600;margin-top:4px"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Content -->
+          <div style="grid-column:span 2">
+            <div class="card animate-fade-in-up" style="margin-bottom:24px">
+              <div class="card-header"><h2 class="card-title">Recent Activity</h2></div>
+              <div class="card-body"><div class="timeline" id="customerTimeline"></div></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="card animate-fade-in-up">
+                <div class="card-header"><h2 class="card-title">Invoices</h2></div>
+                <div class="card-body" style="padding:0">
+                  <div class="table-wrapper">
+                    <table class="data-table">
+                      <thead><tr><th>Invoice</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+                      <tbody id="invoicesBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="card animate-fade-in-up">
+                <div class="card-header flex items-center justify-between">
+                  <h2 class="card-title">Notes</h2>
+                  <button class="btn btn-sm btn-primary"><i class="fa-solid fa-plus"></i> Add</button>
+                </div>
+                <div class="card-body" id="notesContainer"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer class="app-footer">&copy; 2026 Universal CRM. All rights reserved.</footer>
+    </div>
+  </div>
+
+  <script src="assets/js/dummy-data.js"></script>
+  <script src="assets/js/sidebar.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      CRMApp.init('customer-profile');
+      const p = CRMData.customerProfile;
+      document.getElementById('breadcrumbName').textContent = p.name;
+      document.getElementById('profileAvatar').textContent = p.avatar;
+      document.getElementById('profileAvatar').style.background = p.color;
+      document.getElementById('profileName').textContent = p.name;
+      document.getElementById('profilePosition').textContent = p.position + ' at ' + p.company;
+      document.getElementById('profileStatus').innerHTML = CRMApp.getStatusBadge(p.status);
+      document.getElementById('profileEmail').textContent = p.email;
+      document.getElementById('profilePhone').textContent = p.phone;
+      document.getElementById('profileCompany').textContent = p.company;
+      document.getElementById('profileAddress').textContent = p.address;
+      document.getElementById('profileRevenue').textContent = p.totalRevenue;
+      document.getElementById('profileJoined').textContent = p.joined;
+
+      document.getElementById('customerTimeline').innerHTML = p.timeline.map(t => `
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-time">${t.date}</div>
+            <strong>${t.event}</strong>
+            <span class="badge badge-secondary" style="margin-left:8px">${t.type}</span>
+          </div>
+        </div>`).join('');
+
+      document.getElementById('invoicesBody').innerHTML = p.invoices.map(inv => `
+        <tr>
+          <td><strong>${inv.id}</strong></td>
+          <td>${inv.date}</td>
+          <td>${inv.amount}</td>
+          <td>${CRMApp.getStatusBadge(inv.status)}</td>
+        </tr>`).join('');
+
+      document.getElementById('notesContainer').innerHTML = p.notes.map(n => `
+        <div style="padding:16px;background:var(--background);border-radius:12px;margin-bottom:12px">
+          <div class="flex items-center justify-between" style="margin-bottom:8px">
+            <strong style="font-size:14px">${n.author}</strong>
+            <span style="font-size:12px;color:var(--text-secondary)">${n.date}</span>
+          </div>
+          <p style="margin:0;font-size:14px;color:var(--text-secondary)">${n.content}</p>
+        </div>`).join('');
+    });
+  </script>
+</body>
+</html>

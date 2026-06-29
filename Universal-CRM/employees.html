@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employees | Universal CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fa-solid fa-chart-line"></i></div>
+        <span class="sidebar-brand">Universal CRM</span>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-footer">
+        <a href="login.html" class="nav-item"><i class="fa-solid fa-right-from-bracket"></i><span class="nav-label">Logout</span></a>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><i class="fa-solid fa-chevron-left"></i></button>
+    </aside>
+    <div class="main-content">
+      <header class="top-navbar" id="topNavbar"></header>
+      <main class="page-content">
+        <div class="page-header flex items-center justify-between animate-fade-in">
+          <div>
+            <div class="breadcrumb"><a href="index.html">Dashboard</a> <i class="fa-solid fa-chevron-right" style="font-size:10px"></i> <span>Employees</span></div>
+            <h1 class="page-title">Employees</h1>
+            <p class="page-subtitle">Manage your team members and track performance</p>
+          </div>
+          <button class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Add Employee</button>
+        </div>
+
+        <div class="flex gap-3" style="margin-bottom:24px">
+          <select class="form-select" style="width:auto" aria-label="Filter department">
+            <option>All Departments</option>
+            <option>Sales</option>
+            <option>Marketing</option>
+            <option>Engineering</option>
+            <option>Support</option>
+            <option>Human Resources</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4" id="employeesGrid"></div>
+      </main>
+      <footer class="app-footer">&copy; 2026 Universal CRM. All rights reserved.</footer>
+    </div>
+  </div>
+
+  <script src="assets/js/dummy-data.js"></script>
+  <script src="assets/js/sidebar.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      CRMApp.init('employees');
+      document.getElementById('employeesGrid').innerHTML = CRMData.employees.map((e, i) => `
+        <div class="card card-hover-lift animate-fade-in-up stagger-${i+1}" style="overflow:hidden">
+          <div style="height:80px;background:linear-gradient(135deg,${e.color},${e.color}88)"></div>
+          <div class="card-body" style="margin-top:-40px">
+            <div class="table-avatar" style="width:72px;height:72px;font-size:24px;background:${e.color};border:4px solid var(--card);margin-bottom:12px">${e.avatar}</div>
+            <h3 style="font-size:18px;font-weight:700;margin:0 0 4px">${e.name}</h3>
+            <p style="margin:0 0 4px;color:var(--text-secondary);font-size:14px">${e.position}</p>
+            <span class="badge badge-primary">${e.department}</span>
+
+            <div style="margin-top:20px">
+              <div style="margin-bottom:12px">
+                <div class="flex items-center justify-between" style="margin-bottom:4px">
+                  <span style="font-size:13px;color:var(--text-secondary)">Performance</span>
+                  <span style="font-size:13px;font-weight:600">${e.performance}%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${e.performance}%;background:var(--primary)"></div></div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between" style="margin-bottom:4px">
+                  <span style="font-size:13px;color:var(--text-secondary)">Attendance</span>
+                  <span style="font-size:13px;font-weight:600">${e.attendance}%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${e.attendance}%;background:var(--success)"></div></div>
+              </div>
+            </div>
+
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+              <div class="flex items-center gap-2" style="font-size:13px;color:var(--text-secondary);margin-bottom:6px">
+                <i class="fa-solid fa-envelope"></i> ${e.email}
+              </div>
+              <div class="flex items-center gap-2" style="font-size:13px;color:var(--text-secondary)">
+                <i class="fa-solid fa-phone"></i> ${e.phone}
+              </div>
+            </div>
+
+            <div class="flex gap-2" style="margin-top:16px">
+              <button class="btn btn-sm btn-secondary" style="flex:1"><i class="fa-solid fa-envelope"></i> Message</button>
+              <button class="btn btn-sm btn-primary" style="flex:1"><i class="fa-solid fa-eye"></i> View</button>
+            </div>
+          </div>
+        </div>`).join('');
+    });
+  </script>
+</body>
+</html>

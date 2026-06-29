@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Universal CRM - Login to your account">
+  <title>Login | Universal CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+</head>
+<body>
+  <div class="auth-page animate-fade-in">
+    <div class="auth-left">
+      <div class="auth-card animate-scale-in">
+        <div class="auth-logo">
+          <div class="sidebar-logo"><i class="fa-solid fa-chart-line"></i></div>
+          <span class="sidebar-brand" style="opacity:1;width:auto;font-size:22px">Universal CRM</span>
+        </div>
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-subtitle">Sign in to your account to continue</p>
+
+        <form action="index.html" method="get" aria-label="Login form">
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address</label>
+            <input type="email" id="email" class="form-input" placeholder="you@company.com" value="sarah.mitchell@universalcrm.com" required aria-required="true">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input type="password" id="password" class="form-input" placeholder="Enter your password" value="password123" required aria-required="true">
+          </div>
+          <div class="flex items-center justify-between" style="margin-bottom:24px">
+            <label class="form-checkbox">
+              <input type="checkbox" id="remember" checked>
+              <span style="font-size:14px">Remember me</span>
+            </label>
+            <a href="forgot-password.html" style="font-size:14px;color:var(--primary);text-decoration:none">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn btn-primary w-full btn-ripple" style="padding:14px">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In
+          </button>
+        </form>
+
+        <p style="text-align:center;margin-top:24px;font-size:14px;color:var(--text-secondary)">
+          Don't have an account? <a href="#" style="color:var(--primary);text-decoration:none;font-weight:500">Contact sales</a>
+        </p>
+      </div>
+    </div>
+    <div class="auth-right animate-slide-right">
+      <div class="auth-illustration">
+        <i class="fa-solid fa-rocket"></i>
+        <h2>Manage Your Business Smarter</h2>
+        <p>The all-in-one CRM platform trusted by thousands of companies worldwide.</p>
+      </div>
+    </div>
+  </div>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => CRMApp.initDarkMode());
+  </script>
+</body>
+</html>

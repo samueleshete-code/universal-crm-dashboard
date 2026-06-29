@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports | Universal CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fa-solid fa-chart-line"></i></div>
+        <span class="sidebar-brand">Universal CRM</span>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-footer">
+        <a href="login.html" class="nav-item"><i class="fa-solid fa-right-from-bracket"></i><span class="nav-label">Logout</span></a>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><i class="fa-solid fa-chevron-left"></i></button>
+    </aside>
+    <div class="main-content">
+      <header class="top-navbar" id="topNavbar"></header>
+      <main class="page-content">
+        <div class="page-header flex items-center justify-between animate-fade-in">
+          <div>
+            <div class="breadcrumb"><a href="index.html">Dashboard</a> <i class="fa-solid fa-chevron-right" style="font-size:10px"></i> <span>Reports</span></div>
+            <h1 class="page-title">Reports & Analytics</h1>
+            <p class="page-subtitle">Comprehensive insights into your business performance</p>
+          </div>
+          <div class="flex gap-2">
+            <select class="form-select" style="width:auto" aria-label="Report period">
+              <option>Last 6 months</option>
+              <option>Last 12 months</option>
+              <option>This year</option>
+            </select>
+            <button class="btn btn-primary"><i class="fa-solid fa-download"></i> Export</button>
+          </div>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="grid grid-cols-4 gap-4" style="margin-bottom:24px">
+          <div class="stat-card animate-fade-in-up stagger-1">
+            <div class="stat-card-icon bg-success-light" style="color:#22C55E"><i class="fa-solid fa-dollar-sign"></i></div>
+            <div class="stat-card-value" data-count="847250" data-prefix="$" data-currency="true">$0</div>
+            <div class="stat-card-label">Total Revenue</div>
+          </div>
+          <div class="stat-card animate-fade-in-up stagger-2">
+            <div class="stat-card-icon bg-primary-light" style="color:#2563EB"><i class="fa-solid fa-cart-shopping"></i></div>
+            <div class="stat-card-value" data-count="1243">0</div>
+            <div class="stat-card-label">Total Sales</div>
+          </div>
+          <div class="stat-card animate-fade-in-up stagger-3">
+            <div class="stat-card-icon bg-warning-light" style="color:#F59E0B"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-card-value" data-count="2847">0</div>
+            <div class="stat-card-label">Customers</div>
+          </div>
+          <div class="stat-card animate-fade-in-up stagger-4">
+            <div class="stat-card-icon bg-danger-light" style="color:#EF4444"><i class="fa-solid fa-chart-line"></i></div>
+            <div class="stat-card-value" data-count="12.5" data-suffix="%">0%</div>
+            <div class="stat-card-label">Growth Rate</div>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-2 gap-4" style="margin-bottom:24px">
+          <div class="card animate-fade-in-up">
+            <div class="card-header"><h2 class="card-title">Revenue Trend</h2><span class="badge badge-success">Line Chart</span></div>
+            <div class="card-body"><div class="chart-container" style="height:300px"><canvas id="reportRevenueChart"></canvas></div></div>
+          </div>
+          <div class="card animate-fade-in-up">
+            <div class="card-header"><h2 class="card-title">Sales Volume</h2><span class="badge badge-primary">Bar Chart</span></div>
+            <div class="card-body"><div class="chart-container" style="height:300px"><canvas id="reportSalesChart"></canvas></div></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="card animate-fade-in-up">
+            <div class="card-header"><h2 class="card-title">Team Performance</h2><span class="badge badge-warning">Bar Chart</span></div>
+            <div class="card-body"><div class="chart-container" style="height:300px"><canvas id="reportPerformanceChart"></canvas></div></div>
+          </div>
+          <div class="card animate-fade-in-up">
+            <div class="card-header"><h2 class="card-title">Lead Sources</h2><span class="badge badge-danger">Pie Chart</span></div>
+            <div class="card-body"><div class="chart-container" style="height:300px"><canvas id="reportPieChart"></canvas></div></div>
+          </div>
+        </div>
+      </main>
+      <footer class="app-footer">&copy; 2026 Universal CRM. All rights reserved.</footer>
+    </div>
+  </div>
+
+  <script src="assets/js/dummy-data.js"></script>
+  <script src="assets/js/sidebar.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      CRMApp.init('reports');
+      CRMCharts.initReportsCharts();
+    });
+  </script>
+</body>
+</html>
