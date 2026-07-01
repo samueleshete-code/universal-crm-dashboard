@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Task | Universal CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fa-solid fa-chart-line"></i></div>
+        <span class="sidebar-brand">Universal CRM</span>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-footer">
+        <a href="login.html" class="nav-item"><i class="fa-solid fa-right-from-bracket"></i><span class="nav-label">Logout</span></a>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><i class="fa-solid fa-chevron-left"></i></button>
+    </aside>
+    <div class="main-content">
+      <header class="top-navbar" id="topNavbar"></header>
+      <main class="page-content">
+        <div class="page-header flex items-center justify-between animate-fade-in">
+          <div>
+            <div class="breadcrumb">
+              <a href="index.html">Dashboard</a> 
+              <i class="fa-solid fa-chevron-right" style="font-size:10px"></i> 
+              <a href="tasks.html">Task Board</a> 
+              <i class="fa-solid fa-chevron-right" style="font-size:10px"></i> 
+              <span>Create Task</span>
+            </div>
+            <h1 class="page-title">Create New Task</h1>
+            <p class="page-subtitle">Assign a new task to your team members</p>
+          </div>
+        </div>
+
+        <div class="max-w-2xl mx-auto animate-fade-in-up">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><i class="fa-solid fa-square-plus text-primary"></i> Task Details</h2>
+            </div>
+            <form id="createTaskForm">
+              <div class="card-body flex flex-col gap-5">
+                <div class="form-group" style="margin-bottom:0">
+                  <label class="form-label" for="taskTitle">Task Title</label>
+                  <input type="text" id="taskTitle" class="form-input" required placeholder="e.g. Redesign homepage hero section">
+                </div>
+                <div class="form-group" style="margin-bottom:0">
+                  <label class="form-label" for="taskDescription">Description</label>
+                  <textarea id="taskDescription" class="form-input form-textarea" required placeholder="Provide clear requirements, specifications or notes for this task..."></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div class="form-group" style="margin-bottom:0">
+                    <label class="form-label" for="taskAssignee">Assignee</label>
+                    <select id="taskAssignee" class="form-select" required>
+                      <!-- Populated dynamically -->
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0">
+                    <label class="form-label" for="taskPriority">Priority Level</label>
+                    <select id="taskPriority" class="form-select" required>
+                      <option value="low">Low</option>
+                      <option value="medium" selected>Medium</option>
+                      <option value="high">High</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div class="form-group" style="margin-bottom:0">
+                    <label class="form-label" for="taskDue">Due Date</label>
+                    <input type="date" id="taskDue" class="form-input" required>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0">
+                    <label class="form-label" for="taskStatus">Status Column</label>
+                    <select id="taskStatus" class="form-select" required>
+                      <option value="todo" selected>To Do</option>
+                      <option value="inProgress">In Progress</option>
+                      <option value="review">Review</option>
+                      <option value="completed">Completed</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom:0">
+                  <label class="form-label" for="taskTags">Tags (comma separated)</label>
+                  <input type="text" id="taskTags" class="form-input" placeholder="e.g. Design, Marketing, Feature">
+                </div>
+              </div>
+              <div class="card-footer flex justify-end gap-3">
+                <a href="tasks.html" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Create Task</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </main>
+      <footer class="app-footer">&copy; 2026 Universal CRM. All rights reserved.</footer>
+    </div>
+  </div>
+
+  <script src="assets/js/dummy-data.js"></script>
+  <script src="assets/js/sidebar.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      CRMApp.init('tasks');
+
+      // Populate assignees
+      populateAssignees();
+
+      // Read query parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const preselectedAssignee = urlParams.get('assignee');
+      if (preselectedAssignee) {
+        const select = document.getElementById('taskAssignee');
+        // Match value case-insensitively or exactly
+        for (let option of select.options) {
+          if (option.value.toLowerCase() === preselectedAssignee.toLowerCase()) {
+            option.selected = true;
+            break;
+          }
+        }
+      }
+
+      // Default due date to today + 3 days
+      const dateInput = document.getElementById('taskDue');
+      const futureDate = new Date();
+      futureDate.setDate(futureDate.getDate() + 3);
+      const yyyy = futureDate.getFullYear();
+      let mm = futureDate.getMonth() + 1;
+      let dd = futureDate.getDate();
+      if (dd < 10) dd = '0' + dd;
+      if (mm < 10) mm = '0' + mm;
+      dateInput.value = `${yyyy}-${mm}-${dd}`;
+
+      // Form submission
+      document.getElementById('createTaskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const title = document.getElementById('taskTitle').value;
+        const description = document.getElementById('taskDescription').value;
+        const assignee = document.getElementById('taskAssignee').value;
+        const priority = document.getElementById('taskPriority').value;
+        const due = document.getElementById('taskDue').value;
+        const status = document.getElementById('taskStatus').value;
+        const tagsString = document.getElementById('taskTags').value;
+        const tags = tagsString ? tagsString.split(',').map(t => t.trim()).filter(t => t) : [];
+
+        // Generate a new ID by scanning all columns
+        let maxId = 0;
+        const keys = ['todo', 'inProgress', 'review', 'completed'];
+        keys.forEach(key => {
+          if (CRMData.tasks[key]) {
+            CRMData.tasks[key].forEach(t => {
+              if (t.id > maxId) maxId = t.id;
+            });
+          }
+        });
+
+        const newTask = {
+          id: maxId + 1,
+          title,
+          description,
+          assignee,
+          priority,
+          due,
+          tags
+        };
+
+        if (!CRMData.tasks[status]) {
+          CRMData.tasks[status] = [];
+        }
+        CRMData.tasks[status].push(newTask);
+        CRMData.save();
+
+        // Add Activity Log
+        const activity = {
+          id: Date.now(),
+          action: 'New task created',
+          detail: `"${title}" was assigned to ${assignee}`,
+          time: 'Just now',
+          icon: 'fa-plus-circle',
+          color: '#2563EB'
+        };
+        CRMData.activities.unshift(activity);
+        CRMData.save();
+
+        // Redirect
+        window.location.href = 'tasks.html';
+      });
+    });
+
+    function populateAssignees() {
+      const select = document.getElementById('taskAssignee');
+      if (select && CRMData.employees) {
+        let options = '<option value="Unassigned">Unassigned</option>';
+        CRMData.employees.forEach(emp => {
+          options += `<option value="${emp.name}">${emp.name}</option>`;
+        });
+        select.innerHTML = options;
+      }
+    }
+  </script>
+</body>
+</html>

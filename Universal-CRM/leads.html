@@ -36,7 +36,7 @@
             <h1 class="page-title">Leads Pipeline</h1>
             <p class="page-subtitle">Track and manage your sales pipeline</p>
           </div>
-          <button class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Lead</button>
+          <button class="btn btn-primary" data-modal-open="addLeadModal"><i class="fa-solid fa-plus"></i> Add Lead</button>
         </div>
 
         <!-- Pipeline Stats -->
@@ -84,14 +84,72 @@
     </div>
   </div>
 
+  <!-- Add Lead Modal -->
+  <div class="modal-overlay" id="addLeadModal" role="dialog" aria-labelledby="modalTitle" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle" style="margin:0;font-size:18px">Add New Lead</h2>
+        <button class="navbar-btn" data-modal-close aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="addLeadForm">
+        <div class="modal-body">
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label" style="display: block; margin-bottom: 6px; font-weight: 500;">Lead Name / Opportunity</label>
+            <input type="text" id="leadName" class="form-input" placeholder="e.g. Enterprise Deal - FinTech" required style="width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); color: var(--text-primary);">
+          </div>
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label" style="display: block; margin-bottom: 6px; font-weight: 500;">Company Name</label>
+            <input type="text" id="leadCompany" class="form-input" placeholder="e.g. Capital One Ventures" required style="width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); color: var(--text-primary);">
+          </div>
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label" style="display: block; margin-bottom: 6px; font-weight: 500;">Deal Value ($)</label>
+            <input type="number" id="leadValue" class="form-input" placeholder="e.g. 50000" min="0" required style="width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); color: var(--text-primary);">
+          </div>
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label" style="display: block; margin-bottom: 6px; font-weight: 500;">Stage</label>
+            <select id="leadStage" class="form-select" required style="width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); color: var(--text-primary);">
+              <option value="lead">New Lead</option>
+              <option value="contact">Contacted</option>
+              <option value="qualified">Qualified</option>
+              <option value="proposal">Proposal</option>
+              <option value="negotiation">Negotiation</option>
+              <option value="closed">Closed Won</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label" style="display: block; margin-bottom: 6px; font-weight: 500;">Priority</label>
+            <select id="leadPriority" class="form-select" required style="width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); color: var(--text-primary);">
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label" style="display: block; margin-bottom: 6px; font-weight: 500;">Assignee</label>
+            <select id="leadAssignee" class="form-select" required style="width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); color: var(--text-primary);">
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;">
+          <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="assets/js/dummy-data.js"></script>
   <script src="assets/js/sidebar.js"></script>
   <script src="assets/js/app.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      updateStats();
+      populateAssignees();
       CRMApp.init('leads');
       renderPipeline();
       renderLeadCards();
+      setupAddLeadForm();
+      setupAssigneeChangeHandlers();
     });
 
     const stages = [
@@ -102,6 +160,112 @@
       { key: 'negotiation', label: 'Negotiation', color: '#0891B2' },
       { key: 'closed', label: 'Closed Won', color: '#22C55E' }
     ];
+
+    function updateStats() {
+      const totalLeads = CRMData.leads.length;
+      const pipelineValue = CRMData.leads.reduce((sum, l) => {
+        const val = parseInt(l.value.replace(/[^0-9]/g, '')) || 0;
+        return sum + val;
+      }, 0);
+      const wonThisMonth = CRMData.leads.filter(l => l.stage === 'closed').length;
+      const conversionRate = totalLeads > 0 ? Math.round((wonThisMonth / totalLeads) * 100) : 0;
+
+      const statCards = document.querySelectorAll('.stat-card-value');
+      if (statCards.length >= 4) {
+        statCards[0].setAttribute('data-count', totalLeads);
+        statCards[1].setAttribute('data-count', pipelineValue);
+        statCards[2].setAttribute('data-count', wonThisMonth);
+        statCards[3].setAttribute('data-count', conversionRate);
+
+        if (statCards[0].classList.contains('counting')) {
+          statCards[0].textContent = totalLeads;
+          statCards[1].textContent = '$' + pipelineValue.toLocaleString();
+          statCards[2].textContent = wonThisMonth;
+          statCards[3].textContent = conversionRate + '%';
+        }
+      }
+    }
+
+    function populateAssignees() {
+      const select = document.getElementById('leadAssignee');
+      if (select) {
+        select.innerHTML = CRMData.employees.map(e => `<option value="${e.name}">${e.name}</option>`).join('');
+      }
+    }
+
+    function setupAddLeadForm() {
+      const form = document.getElementById('addLeadForm');
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+
+          const name = document.getElementById('leadName').value.trim();
+          const company = document.getElementById('leadCompany').value.trim();
+          const valueVal = parseFloat(document.getElementById('leadValue').value) || 0;
+          const stage = document.getElementById('leadStage').value;
+          const priority = document.getElementById('leadPriority').value;
+          const assignee = document.getElementById('leadAssignee').value;
+
+          let status = 'new';
+          if (stage === 'lead') status = 'new';
+          else if (stage === 'contact') status = 'contacted';
+          else if (stage === 'qualified') status = 'qualified';
+          else if (stage === 'proposal') status = 'proposal';
+          else if (stage === 'negotiation') status = 'proposal';
+          else if (stage === 'closed') status = 'won';
+
+          const colors = ['#2563EB', '#059669', '#7C3AED', '#DC2626', '#D97706', '#0891B2'];
+          const color = colors[Math.floor(Math.random() * colors.length)];
+
+          const avatar = company.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'LD';
+
+          const newLead = {
+            id: CRMData.leads.length > 0 ? Math.max(...CRMData.leads.map(l => l.id)) + 1 : 1,
+            name,
+            company,
+            value: CRMApp.formatCurrency(valueVal),
+            status,
+            priority,
+            assignee,
+            avatar,
+            color,
+            stage
+          };
+
+          CRMData.leads.push(newLead);
+          CRMData.save();
+
+          const modal = document.getElementById('addLeadModal');
+          modal.classList.remove('show');
+          document.body.style.overflow = '';
+
+          form.reset();
+
+          updateStats();
+          renderPipeline();
+          renderLeadCards();
+        });
+      }
+    }
+
+    function setupAssigneeChangeHandlers() {
+      const grid = document.getElementById('leadsGrid');
+      if (grid) {
+        grid.addEventListener('change', (e) => {
+          if (e.target.classList.contains('assignee-select')) {
+            const leadId = parseInt(e.target.dataset.leadId);
+            const newAssignee = e.target.value;
+            const lead = CRMData.leads.find(l => l.id === leadId);
+            if (lead) {
+              lead.assignee = newAssignee;
+              CRMData.save();
+              renderPipeline();
+              renderLeadCards();
+            }
+          }
+        });
+      }
+    }
 
     function renderPipeline() {
       const board = document.getElementById('pipelineBoard');
@@ -155,9 +319,9 @@
             ${CRMApp.getStatusBadge(l.status)}
             <div class="flex items-center gap-2">
               <div class="profile-avatar" style="width:28px;height:28px;font-size:11px">${l.assignee.split(' ').map(n=>n[0]).join('')}</div>
-              <select class="form-select" style="width:auto;padding:4px 8px;font-size:12px" aria-label="Assign employee">
-                <option>${l.assignee}</option>
-                ${CRMData.employees.map(e => `<option>${e.name}</option>`).join('')}
+              <select class="form-select assignee-select" data-lead-id="${l.id}" style="width:auto;padding:4px 8px;font-size:12px" aria-label="Assign employee">
+                <option value="${l.assignee}">${l.assignee}</option>
+                ${CRMData.employees.filter(e => e.name !== l.assignee).map(e => `<option value="${e.name}">${e.name}</option>`).join('')}
               </select>
             </div>
           </div>

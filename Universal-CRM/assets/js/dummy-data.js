@@ -3,7 +3,7 @@
  * All sample data for the frontend demo
  */
 
-const CRMData = {
+const defaultCRMData = {
   user: {
     name: 'Sarah Mitchell',
     role: 'Sales Manager',
@@ -52,12 +52,12 @@ const CRMData = {
   ],
 
   employees: [
-    { id: 1, name: 'Sarah Mitchell', position: 'Sales Manager', department: 'Sales', email: 'sarah.m@company.com', phone: '+1 555-1001', performance: 94, attendance: 98, avatar: 'SM', color: '#2563EB' },
-    { id: 2, name: 'James Wilson', position: 'Account Executive', department: 'Sales', email: 'james.w@company.com', phone: '+1 555-1002', performance: 88, attendance: 95, avatar: 'JW', color: '#7C3AED' },
-    { id: 3, name: 'Emily Chen', position: 'Marketing Lead', department: 'Marketing', email: 'emily.c@company.com', phone: '+1 555-1003', performance: 91, attendance: 100, avatar: 'EC', color: '#059669' },
-    { id: 4, name: 'David Park', position: 'Senior Developer', department: 'Engineering', email: 'david.p@company.com', phone: '+1 555-1004', performance: 96, attendance: 92, avatar: 'DP', color: '#DC2626' },
-    { id: 5, name: 'Lisa Wang', position: 'Customer Success', department: 'Support', email: 'lisa.w@company.com', phone: '+1 555-1005', performance: 89, attendance: 97, avatar: 'LW', color: '#D97706' },
-    { id: 6, name: 'Michael Brown', position: 'HR Director', department: 'Human Resources', email: 'michael.b@company.com', phone: '+1 555-1006', performance: 85, attendance: 99, avatar: 'MB', color: '#0891B2' }
+    { id: 1, name: 'Sarah Mitchell', position: 'Sales Manager', department: 'Sales', email: 'sarah.m@company.com', phone: '+1 555-1001', performance: 94, attendance: 98, avatar: 'SM', color: '#2563EB', status: 'active' },
+    { id: 2, name: 'James Wilson', position: 'Account Executive', department: 'Sales', email: 'james.w@company.com', phone: '+1 555-1002', performance: 88, attendance: 95, avatar: 'JW', color: '#7C3AED', status: 'active' },
+    { id: 3, name: 'Emily Chen', position: 'Marketing Lead', department: 'Marketing', email: 'emily.c@company.com', phone: '+1 555-1003', performance: 91, attendance: 100, avatar: 'EC', color: '#059669', status: 'remote' },
+    { id: 4, name: 'David Park', position: 'Senior Developer', department: 'Engineering', email: 'david.p@company.com', phone: '+1 555-1004', performance: 96, attendance: 92, avatar: 'DP', color: '#DC2626', status: 'active' },
+    { id: 5, name: 'Lisa Wang', position: 'Customer Success', department: 'Support', email: 'lisa.w@company.com', phone: '+1 555-1005', performance: 89, attendance: 97, avatar: 'LW', color: '#D97706', status: 'away' },
+    { id: 6, name: 'Michael Brown', position: 'HR Director', department: 'Human Resources', email: 'michael.b@company.com', phone: '+1 555-1006', performance: 85, attendance: 99, avatar: 'MB', color: '#0891B2', status: 'on-leave' }
   ],
 
   tasks: {
@@ -161,6 +161,41 @@ const CRMData = {
       { date: '2026-05-15', event: 'Invoice INV-2831 paid', type: 'payment' },
       { date: '2026-04-01', event: 'Upgraded to Enterprise plan', type: 'upgrade' }
     ]
+  }
+};
+
+// Load from localStorage if available, otherwise use default data
+let CRMData;
+const savedCRMData = typeof window !== 'undefined' ? localStorage.getItem('crm_data') : null;
+if (savedCRMData) {
+  try {
+    CRMData = JSON.parse(savedCRMData);
+  } catch (e) {
+    console.error("Error parsing saved CRM data from localStorage:", e);
+  }
+}
+
+if (!CRMData) {
+  CRMData = defaultCRMData;
+}
+
+// Add save helper function
+CRMData.save = function() {
+  if (typeof window !== 'undefined') {
+    localStorage.setItem('crm_data', JSON.stringify({
+      user: CRMData.user,
+      stats: CRMData.stats,
+      customers: CRMData.customers,
+      leads: CRMData.leads,
+      employees: CRMData.employees,
+      tasks: CRMData.tasks,
+      meetings: CRMData.meetings,
+      notifications: CRMData.notifications,
+      activities: CRMData.activities,
+      chartData: CRMData.chartData,
+      calendarEvents: CRMData.calendarEvents,
+      customerProfile: CRMData.customerProfile
+    }));
   }
 };
 

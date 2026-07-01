@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Profile | Universal CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fa-solid fa-chart-line"></i></div>
+        <span class="sidebar-brand">Universal CRM</span>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-footer">
+        <a href="login.html" class="nav-item"><i class="fa-solid fa-right-from-bracket"></i><span class="nav-label">Logout</span></a>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><i class="fa-solid fa-chevron-left"></i></button>
+    </aside>
+    <div class="main-content">
+      <header class="top-navbar" id="topNavbar"></header>
+      <main class="page-content">
+        <div class="page-header animate-fade-in">
+          <div class="breadcrumb">
+            <a href="index.html">Dashboard</a> 
+            <i class="fa-solid fa-chevron-right" style="font-size:10px"></i> 
+            <a href="employees.html">Employees</a> 
+            <i class="fa-solid fa-chevron-right" style="font-size:10px"></i> 
+            <span id="breadcrumbName">Profile</span>
+          </div>
+        </div>
+
+        <!-- Banner -->
+        <div class="card animate-fade-in" style="overflow:hidden; margin-bottom: 24px;">
+          <div id="profileBanner" class="profile-banner">
+            <div class="profile-banner-overlay"></div>
+          </div>
+          <div class="card-body" style="position:relative; margin-top:-60px; padding-top:0">
+            <div class="flex flex-col md:flex-row items-start md:items-end justify-between gap-4">
+              <div class="flex flex-col md:flex-row items-start md:items-end gap-4">
+                <div id="profileAvatar" class="table-avatar" style="width:100px;height:100px;font-size:36px;border:5px solid var(--card);border-radius:24px;box-shadow:var(--shadow-lg)"></div>
+                <div style="padding-bottom:8px">
+                  <div class="flex items-center gap-3 flex-wrap">
+                    <h1 id="profileName" style="font-size:26px;font-weight:700;margin:0"></h1>
+                    <span id="profileStatus"></span>
+                  </div>
+                  <p id="profilePosition" class="text-secondary" style="margin:4px 0 0;font-size:16px"></p>
+                </div>
+              </div>
+              <div class="flex gap-2" style="padding-bottom:8px">
+                <button class="btn btn-secondary" data-modal-open="editEmployeeModal"><i class="fa-solid fa-pen"></i> Edit Profile</button>
+                <button class="btn btn-danger" id="deleteEmpBtn"><i class="fa-solid fa-trash"></i> Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-6">
+          <!-- Left details & stats panel -->
+          <div class="col-span-3 lg:col-span-1 flex flex-col gap-6 animate-fade-in-up">
+            <!-- Contact Card -->
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Contact Information</h3></div>
+              <div class="card-body flex flex-col gap-4">
+                <div class="flex items-center gap-3">
+                  <div class="stat-card-icon" style="width:36px;height:36px;font-size:14px;background:var(--primary-light);color:var(--primary);margin-bottom:0"><i class="fa-solid fa-envelope"></i></div>
+                  <div>
+                    <div style="font-size:12px;color:var(--text-secondary)">Email Address</div>
+                    <a id="profileEmail" href="" style="font-size:14px;font-weight:500;color:var(--text);text-decoration:none"></a>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="stat-card-icon" style="width:36px;height:36px;font-size:14px;background:var(--success-light);color:var(--success);margin-bottom:0"><i class="fa-solid fa-phone"></i></div>
+                  <div>
+                    <div style="font-size:12px;color:var(--text-secondary)">Phone Number</div>
+                    <span id="profilePhone" style="font-size:14px;font-weight:500"></span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="stat-card-icon" style="width:36px;height:36px;font-size:14px;background:var(--warning-light);color:var(--warning);margin-bottom:0"><i class="fa-solid fa-building"></i></div>
+                  <div>
+                    <div style="font-size:12px;color:var(--text-secondary)">Department</div>
+                    <span id="profileDept" style="font-size:14px;font-weight:500"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats card -->
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Performance Metrics</h3></div>
+              <div class="card-body flex flex-col gap-4">
+                <div>
+                  <div class="flex items-center justify-between" style="margin-bottom:6px">
+                    <span style="font-size:14px;color:var(--text-secondary)">Performance Review</span>
+                    <span id="profilePerformanceText" style="font-size:14px;font-weight:600"></span>
+                  </div>
+                  <div class="progress-bar"><div id="profilePerformanceFill" class="progress-fill progress-glow" style="background:var(--primary)"></div></div>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between" style="margin-bottom:6px">
+                    <span style="font-size:14px;color:var(--text-secondary)">Monthly Attendance</span>
+                    <span id="profileAttendanceText" style="font-size:14px;font-weight:600"></span>
+                  </div>
+                  <div class="progress-bar"><div id="profileAttendanceFill" class="progress-fill" style="background:var(--success)"></div></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3" style="margin-top:12px;border-top:1px solid var(--border);padding-top:16px">
+                  <div style="background:var(--background);padding:12px;border-radius:12px;text-align:center">
+                    <div id="activeTasksCount" style="font-size:22px;font-weight:700;color:var(--primary)">0</div>
+                    <div style="font-size:12px;color:var(--text-secondary)">Active Tasks</div>
+                  </div>
+                  <div style="background:var(--background);padding:12px;border-radius:12px;text-align:center">
+                    <div id="completedTasksCount" style="font-size:22px;font-weight:700;color:var(--success)">0</div>
+                    <div style="font-size:12px;color:var(--text-secondary)">Completed Tasks</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right tasks panel -->
+          <div class="col-span-3 lg:col-span-2 flex flex-col gap-6 animate-fade-in-up">
+            <!-- Assigned Tasks Card -->
+            <div class="card">
+              <div class="card-header flex items-center justify-between">
+                <h3 class="card-title"><i class="fa-solid fa-list-check text-primary"></i> Assigned Tasks</h3>
+                <a id="assignTaskBtn" href="" class="btn btn-sm btn-primary"><i class="fa-solid fa-plus"></i> Assign Task</a>
+              </div>
+              <div class="card-body">
+                <!-- Task filter tabs -->
+                <div class="flex gap-2" style="margin-bottom:20px;border-bottom:1px solid var(--border);padding-bottom:12px;overflow-x:auto">
+                  <button class="btn btn-sm btn-secondary active-tab" data-filter="all">All</button>
+                  <button class="btn btn-sm btn-secondary" data-filter="todo">To Do</button>
+                  <button class="btn btn-sm btn-secondary" data-filter="inProgress">In Progress</button>
+                  <button class="btn btn-sm btn-secondary" data-filter="review">Review</button>
+                  <button class="btn btn-sm btn-secondary" data-filter="completed">Completed</button>
+                </div>
+
+                <div class="flex flex-col gap-3" id="profileTasksList"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer class="app-footer">&copy; 2026 Universal CRM. All rights reserved.</footer>
+    </div>
+  </div>
+
+  <!-- Edit Employee Modal -->
+  <div class="modal-overlay" id="editEmployeeModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="card-title" style="font-size:18px"><i class="fa-solid fa-pen text-primary"></i> Edit Employee Profile</h3>
+        <button class="navbar-btn" data-modal-close aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="editEmployeeForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="editName">Full Name</label>
+            <input type="text" id="editName" class="form-input" required placeholder="e.g. John Doe">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editPosition">Position</label>
+            <input type="text" id="editPosition" class="form-input" required placeholder="e.g. Sales Executive">
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="form-group">
+              <label class="form-label" for="editDept">Department</label>
+              <select id="editDept" class="form-select" required>
+                <option value="Sales">Sales</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Support">Support</option>
+                <option value="Human Resources">Human Resources</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editColor">Theme Color</label>
+              <select id="editColor" class="form-select" required>
+                <option value="#2563EB">Blue</option>
+                <option value="#7C3AED">Purple</option>
+                <option value="#059669">Green</option>
+                <option value="#DC2626">Red</option>
+                <option value="#D97706">Orange</option>
+                <option value="#0891B2">Cyan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editStatus">Status</label>
+              <select id="editStatus" class="form-select" required>
+                <option value="active">Active</option>
+                <option value="remote">Remote</option>
+                <option value="away">Away</option>
+                <option value="on-leave">On Leave</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editEmail">Email Address</label>
+            <input type="email" id="editEmail" class="form-input" required placeholder="e.g. john.doe@company.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editPhone">Phone Number</label>
+            <input type="tel" id="editPhone" class="form-input" required placeholder="e.g. +1 555-1234">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="form-group">
+              <label class="form-label" for="editPerformance">Performance (%)</label>
+              <input type="number" id="editPerformance" class="form-input" min="0" max="100" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editAttendance">Attendance (%)</label>
+              <input type="number" id="editAttendance" class="form-input" min="0" max="100" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/dummy-data.js"></script>
+  <script src="assets/js/sidebar.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    let employeeId = null;
+    let employee = null;
+    let currentTaskFilter = 'all';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Parse Query ID
+      const urlParams = new URLSearchParams(window.location.search);
+      employeeId = parseInt(urlParams.get('id'));
+
+      if (!employeeId || !CRMData.employees) {
+        window.location.href = 'employees.html';
+        return;
+      }
+
+      employee = CRMData.employees.find(e => e.id === employeeId);
+      if (!employee) {
+        window.location.href = 'employees.html';
+        return;
+      }
+
+      // Initialize template components
+      CRMApp.init('employees'); // Keep active menu item highlight on "Employees"
+
+      // Render profile view
+      renderProfileDetails();
+      renderProfileTasks();
+
+      // Set up Assign Task URL
+      document.getElementById('assignTaskBtn').href = `create-task.html?assignee=${encodeURIComponent(employee.name)}`;
+
+      // Setup Edit Modal values
+      document.getElementById('editName').value = employee.name;
+      document.getElementById('editPosition').value = employee.position;
+      document.getElementById('editDept').value = employee.department;
+      document.getElementById('editColor').value = employee.color;
+      document.getElementById('editStatus').value = employee.status || 'active';
+      document.getElementById('editEmail').value = employee.email;
+      document.getElementById('editPhone').value = employee.phone;
+      document.getElementById('editPerformance').value = employee.performance;
+      document.getElementById('editAttendance').value = employee.attendance;
+
+      // Edit Form Submit
+      document.getElementById('editEmployeeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        employee.name = document.getElementById('editName').value;
+        employee.position = document.getElementById('editPosition').value;
+        employee.department = document.getElementById('editDept').value;
+        employee.color = document.getElementById('editColor').value;
+        employee.status = document.getElementById('editStatus').value;
+        employee.email = document.getElementById('editEmail').value;
+        employee.phone = document.getElementById('editPhone').value;
+        employee.performance = parseInt(document.getElementById('editPerformance').value) || 0;
+        employee.attendance = parseInt(document.getElementById('editAttendance').value) || 0;
+        employee.avatar = employee.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+
+        CRMData.save();
+        
+        // Add Activity Log
+        const activity = {
+          id: Date.now(),
+          action: 'Employee profile updated',
+          detail: `${employee.name}'s records were modified`,
+          time: 'Just now',
+          icon: 'fa-user-edit',
+          color: employee.color
+        };
+        CRMData.activities.unshift(activity);
+        CRMData.save();
+
+        // Close modal
+        document.getElementById('editEmployeeModal').classList.remove('show');
+        document.body.style.overflow = '';
+
+        // Re-render
+        renderProfileDetails();
+        renderProfileTasks();
+        
+        // Update URL just in case assignee changed
+        document.getElementById('assignTaskBtn').href = `create-task.html?assignee=${encodeURIComponent(employee.name)}`;
+      });
+
+      // Delete Button Click
+      document.getElementById('deleteEmpBtn').addEventListener('click', () => {
+        const confirmed = confirm(`Are you sure you want to delete ${employee.name} from the CRM? All their assigned tasks will be set to unassigned.`);
+        if (confirmed) {
+          // Unassign tasks
+          const keys = ['todo', 'inProgress', 'review', 'completed'];
+          keys.forEach(key => {
+            if (CRMData.tasks[key]) {
+              CRMData.tasks[key].forEach(t => {
+                if (t.assignee.toLowerCase() === employee.name.toLowerCase()) {
+                  t.assignee = 'Unassigned';
+                }
+              });
+            }
+          });
+
+          // Delete employee
+          CRMData.employees = CRMData.employees.filter(e => e.id !== employeeId);
+          CRMData.save();
+
+          // Log Activity
+          const activity = {
+            id: Date.now(),
+            action: 'Employee deleted',
+            detail: `${employee.name} was removed from the employee roster`,
+            time: 'Just now',
+            icon: 'fa-user-minus',
+            color: '#DC2626'
+          };
+          CRMData.activities.unshift(activity);
+          CRMData.save();
+
+          // Redirect
+          window.location.href = 'employees.html';
+        }
+      });
+
+      // Tasks Filter Click handler
+      document.querySelectorAll('[data-filter]').forEach(tab => {
+        tab.addEventListener('click', (e) => {
+          document.querySelectorAll('[data-filter]').forEach(t => t.classList.remove('active-tab', 'btn-primary'));
+          document.querySelectorAll('[data-filter]').forEach(t => t.classList.add('btn-secondary'));
+          
+          tab.classList.remove('btn-secondary');
+          tab.classList.add('active-tab', 'btn-primary');
+          
+          currentTaskFilter = tab.dataset.filter;
+          renderProfileTasks();
+        });
+      });
+    });
+
+    function renderProfileDetails() {
+      document.getElementById('breadcrumbName').textContent = employee.name;
+      document.getElementById('profileBanner').style.background = `linear-gradient(135deg, ${employee.color}, ${employee.color}88)`;
+      
+      const avatarEl = document.getElementById('profileAvatar');
+      avatarEl.textContent = employee.avatar;
+      avatarEl.style.background = employee.color;
+      
+      document.getElementById('profileName').textContent = employee.name;
+      document.getElementById('profileStatus').innerHTML = CRMApp.getStatusBadge(employee.status || 'active');
+      document.getElementById('profilePosition').textContent = `${employee.position} — ${employee.department}`;
+      
+      const emailEl = document.getElementById('profileEmail');
+      emailEl.textContent = employee.email;
+      emailEl.href = `mailto:${employee.email}`;
+      
+      document.getElementById('profilePhone').textContent = employee.phone;
+      document.getElementById('profileDept').textContent = employee.department;
+      
+      document.getElementById('profilePerformanceText').textContent = `${employee.performance}%`;
+      document.getElementById('profilePerformanceFill').style.width = `${employee.performance}%`;
+      
+      document.getElementById('profileAttendanceText').textContent = `${employee.attendance}%`;
+      document.getElementById('profileAttendanceFill').style.width = `${employee.attendance}%`;
+    }
+
+    function renderProfileTasks() {
+      const container = document.getElementById('profileTasksList');
+      const allTasks = [];
+      const colLabels = {
+        todo: 'To Do',
+        inProgress: 'In Progress',
+        review: 'Review',
+        completed: 'Completed'
+      };
+
+      // Gather tasks assigned to this employee
+      const keys = ['todo', 'inProgress', 'review', 'completed'];
+      keys.forEach(key => {
+        if (CRMData.tasks[key]) {
+          CRMData.tasks[key].forEach(t => {
+            if (t.assignee.toLowerCase() === employee.name.toLowerCase()) {
+              allTasks.push({ ...t, statusKey: key });
+            }
+          });
+        }
+      });
+
+      // Stats counts
+      const activeCount = allTasks.filter(t => t.statusKey !== 'completed').length;
+      const completedCount = allTasks.filter(t => t.statusKey === 'completed').length;
+      document.getElementById('activeTasksCount').textContent = activeCount;
+      document.getElementById('completedTasksCount').textContent = completedCount;
+
+      // Filter
+      let filteredTasks = allTasks;
+      if (currentTaskFilter !== 'all') {
+        filteredTasks = allTasks.filter(t => t.statusKey === currentTaskFilter);
+      }
+
+      if (filteredTasks.length === 0) {
+        container.innerHTML = `
+          <div style="padding:32px;text-align:center;color:var(--text-secondary)">
+            <i class="fa-solid fa-clipboard-list" style="font-size:32px;margin-bottom:12px;opacity:0.5"></i>
+            <div>No tasks found for this status.</div>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filteredTasks.map(t => {
+        const nextStatusLabel = t.statusKey === 'todo' ? 'Start Task' : 
+                                 t.statusKey === 'inProgress' ? 'Submit Review' : 
+                                 t.statusKey === 'review' ? 'Complete' : '';
+
+        const nextStatusKey = t.statusKey === 'todo' ? 'inProgress' : 
+                               t.statusKey === 'inProgress' ? 'review' : 
+                               t.statusKey === 'review' ? 'completed' : '';
+
+        return `
+          <div class="card" style="padding:16px; border: 1px solid var(--border)">
+            <div class="flex items-center justify-between flex-wrap gap-2" style="margin-bottom:8px">
+              <div class="flex items-center gap-2">
+                ${CRMApp.getPriorityBadge(t.priority)}
+                <span class="badge badge-secondary" style="font-size:11px">${colLabels[t.statusKey]}</span>
+              </div>
+              <span style="font-size:12px;color:var(--text-secondary)"><i class="fa-solid fa-calendar"></i> Due ${t.due}</span>
+            </div>
+            <h4 style="font-size:15px;font-weight:600;margin:0 0 6px">${t.title}</h4>
+            <p style="font-size:13px;color:var(--text-secondary);margin:0 0 12px">${t.description}</p>
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex gap-1">
+                ${t.tags.map(tag => `<span class="badge badge-secondary" style="font-size:10px">${tag}</span>`).join('')}
+              </div>
+              
+              <div class="flex gap-2">
+                ${nextStatusKey ? `
+                  <button class="btn btn-sm btn-primary" onclick="updateTaskStatus(${t.id}, '${t.statusKey}', '${nextStatusKey}')" style="font-size:11px;padding:4px 8px">
+                    ${nextStatusLabel} <i class="fa-solid fa-arrow-right" style="font-size:10px"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // Exposed helper to change status from details page
+    window.updateTaskStatus = function(taskId, sourceKey, targetKey) {
+      if (!CRMData.tasks[sourceKey]) return;
+      const idx = CRMData.tasks[sourceKey].findIndex(t => t.id === taskId);
+      if (idx !== -1) {
+        const task = CRMData.tasks[sourceKey].splice(idx, 1)[0];
+        if (!CRMData.tasks[targetKey]) {
+          CRMData.tasks[targetKey] = [];
+        }
+        CRMData.tasks[targetKey].push(task);
+        
+        // Log Activity
+        const activity = {
+          id: Date.now(),
+          action: 'Task updated',
+          detail: `"${task.title}" updated by status migration`,
+          time: 'Just now',
+          icon: 'fa-tasks',
+          color: employee.color
+        };
+        CRMData.activities.unshift(activity);
+        CRMData.save();
+
+        renderProfileTasks();
+      }
+    };
+  </script>
+</body>
+</html>

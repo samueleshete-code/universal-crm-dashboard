@@ -174,6 +174,17 @@
   <script src="assets/js/charts.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      // Sync stats with CRMData dynamically
+      CRMData.stats.activeLeads = CRMData.leads.length;
+      CRMData.stats.employees = CRMData.employees.length;
+
+      const cards = document.querySelectorAll('.stat-card');
+      if (cards.length >= 3) {
+        cards[0].querySelector('.stat-card-value').setAttribute('data-count', CRMData.stats.totalCustomers);
+        cards[1].querySelector('.stat-card-value').setAttribute('data-count', CRMData.stats.activeLeads);
+        cards[2].querySelector('.stat-card-value').setAttribute('data-count', CRMData.stats.employees);
+      }
+
       CRMApp.init('dashboard');
       CRMCharts.initDashboardCharts();
       renderDashboardWidgets();

@@ -96,16 +96,27 @@
         <h2 id="modalTitle" style="margin:0;font-size:18px">Add New Customer</h2>
         <button class="navbar-btn" data-modal-close aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div class="modal-body">
-        <div class="form-group"><label class="form-label">Company Name</label><input type="text" class="form-input" placeholder="Enter company name"></div>
-        <div class="form-group"><label class="form-label">Contact Person</label><input type="text" class="form-input" placeholder="Full name"></div>
-        <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" placeholder="email@company.com"></div>
-        <div class="form-group"><label class="form-label">Phone</label><input type="tel" class="form-input" placeholder="+1 (555) 000-0000"></div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" data-modal-close>Cancel</button>
-        <button class="btn btn-primary">Save Customer</button>
-      </div>
+      <form id="addCustomerForm">
+        <div class="modal-body">
+          <div class="form-group"><label class="form-label">Company Name</label><input type="text" id="custName" class="form-input" placeholder="Enter company name" required style="width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); color: var(--text-primary);"></div>
+          <div class="form-group"><label class="form-label">Contact Person</label><input type="text" id="custContact" class="form-input" placeholder="Full name" required style="width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); color: var(--text-primary);"></div>
+          <div class="form-group"><label class="form-label">Email</label><input type="email" id="custEmail" class="form-input" placeholder="email@company.com" required style="width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); color: var(--text-primary);"></div>
+          <div class="form-group"><label class="form-label">Phone</label><input type="tel" id="custPhone" class="form-input" placeholder="+1 (555) 000-0000" required style="width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); color: var(--text-primary);"></div>
+          <div class="form-group"><label class="form-label">Initial Revenue ($)</label><input type="number" id="custRevenue" class="form-input" placeholder="e.g. 25000" min="0" required style="width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); color: var(--text-primary);"></div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select id="custStatus" class="form-select" required style="width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); color: var(--text-primary);">
+              <option value="active">Active</option>
+              <option value="pending">Pending</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;">
+          <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Customer</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -118,7 +129,57 @@
       renderCustomers(CRMData.customers);
       document.getElementById('customerSearch').addEventListener('input', filterCustomers);
       document.getElementById('statusFilter').addEventListener('change', filterCustomers);
+      setupAddCustomerForm();
     });
+
+    function setupAddCustomerForm() {
+      const form = document.getElementById('addCustomerForm');
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+
+          const name = document.getElementById('custName').value.trim();
+          const contact = document.getElementById('custContact').value.trim();
+          const email = document.getElementById('custEmail').value.trim();
+          const phone = document.getElementById('custPhone').value.trim();
+          const revenueVal = parseFloat(document.getElementById('custRevenue').value) || 0;
+          const status = document.getElementById('custStatus').value;
+
+          const colors = ['#2563EB', '#059669', '#7C3AED', '#DC2626', '#D97706', '#0891B2'];
+          const color = colors[Math.floor(Math.random() * colors.length)];
+
+          const avatar = name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'CU';
+          const today = new Date().toISOString().split('T')[0];
+
+          const newCustomer = {
+            id: CRMData.customers.length > 0 ? Math.max(...CRMData.customers.map(c => c.id)) + 1 : 1,
+            name,
+            contact,
+            email,
+            phone,
+            company: name,
+            status,
+            revenue: CRMApp.formatCurrency(revenueVal),
+            avatar,
+            color,
+            joined: today
+          };
+
+          CRMData.customers.push(newCustomer);
+          CRMData.save();
+
+          // Close modal
+          const modal = document.getElementById('addCustomerModal');
+          modal.classList.remove('show');
+          document.body.style.overflow = '';
+
+          form.reset();
+
+          // Render updated customer list
+          renderCustomers(CRMData.customers);
+        });
+      }
+    }
 
     function renderCustomers(customers) {
       const tbody = document.getElementById('customersBody');
@@ -144,6 +205,12 @@
             </div>
           </td>
         </tr>`).join('');
+
+      // Update footnote dynamically
+      const footnote = document.querySelector('.card-footer .text-secondary');
+      if (footnote) {
+        footnote.textContent = `Showing 1-${customers.length} of ${(2847 + (CRMData.customers.length - 8)).toLocaleString()} customers`;
+      }
     }
 
     function filterCustomers() {

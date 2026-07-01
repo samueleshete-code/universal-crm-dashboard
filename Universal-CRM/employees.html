@@ -36,17 +36,27 @@
             <h1 class="page-title">Employees</h1>
             <p class="page-subtitle">Manage your team members and track performance</p>
           </div>
-          <button class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Add Employee</button>
+          <button class="btn btn-primary" data-modal-open="addEmployeeModal"><i class="fa-solid fa-user-plus"></i> Add Employee</button>
         </div>
 
-        <div class="flex gap-3" style="margin-bottom:24px">
-          <select class="form-select" style="width:auto" aria-label="Filter department">
+        <div class="flex flex-wrap items-center gap-3" style="margin-bottom:24px">
+          <div style="flex:1;min-width:240px;position:relative">
+            <input type="text" id="employeeSearch" class="form-input" placeholder="Search employees by name, position or email..." style="padding-left:40px" aria-label="Search employees">
+            <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--text-secondary)"></i>
+          </div>
+          <select class="form-select" id="deptFilter" style="width:auto;min-width:180px" aria-label="Filter department">
             <option>All Departments</option>
             <option>Sales</option>
             <option>Marketing</option>
             <option>Engineering</option>
             <option>Support</option>
             <option>Human Resources</option>
+          </select>
+          <select class="form-select" id="sortFilter" style="width:auto;min-width:180px" aria-label="Sort employees">
+            <option value="name-asc">Sort by Name (A-Z)</option>
+            <option value="name-desc">Sort by Name (Z-A)</option>
+            <option value="perf-desc">Sort by Performance (High-Low)</option>
+            <option value="attend-desc">Sort by Attendance (High-Low)</option>
           </select>
         </div>
 
@@ -56,28 +66,239 @@
     </div>
   </div>
 
+  <!-- Add Employee Modal -->
+  <div class="modal-overlay" id="addEmployeeModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="card-title" style="font-size:18px"><i class="fa-solid fa-user-plus text-primary"></i> Add New Employee</h3>
+        <button class="navbar-btn" data-modal-close aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="addEmployeeForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="empName">Full Name</label>
+            <input type="text" id="empName" class="form-input" required placeholder="e.g. John Doe">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="empPosition">Position</label>
+            <input type="text" id="empPosition" class="form-input" required placeholder="e.g. Sales Executive">
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="form-group">
+              <label class="form-label" for="empDept">Department</label>
+              <select id="empDept" class="form-select" required>
+                <option value="Sales">Sales</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Support">Support</option>
+                <option value="Human Resources">Human Resources</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="empColor">Theme Color</label>
+              <select id="empColor" class="form-select" required>
+                <option value="#2563EB">Blue</option>
+                <option value="#7C3AED">Purple</option>
+                <option value="#059669">Green</option>
+                <option value="#DC2626">Red</option>
+                <option value="#D97706">Orange</option>
+                <option value="#0891B2">Cyan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="empStatus">Status</label>
+              <select id="empStatus" class="form-select" required>
+                <option value="active">Active</option>
+                <option value="remote">Remote</option>
+                <option value="away">Away</option>
+                <option value="on-leave">On Leave</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="empEmail">Email Address</label>
+            <input type="email" id="empEmail" class="form-input" required placeholder="e.g. john.doe@company.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="empPhone">Phone Number</label>
+            <input type="tel" id="empPhone" class="form-input" required placeholder="e.g. +1 555-1234">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="form-group">
+              <label class="form-label" for="empPerformance">Performance (%)</label>
+              <input type="number" id="empPerformance" class="form-input" min="0" max="100" value="90" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="empAttendance">Attendance (%)</label>
+              <input type="number" id="empAttendance" class="form-input" min="0" max="100" value="95" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Employee</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="assets/js/dummy-data.js"></script>
   <script src="assets/js/sidebar.js"></script>
   <script src="assets/js/app.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       CRMApp.init('employees');
-      document.getElementById('employeesGrid').innerHTML = CRMData.employees.map((e, i) => `
-        <div class="card card-hover-lift animate-fade-in-up stagger-${i+1}" style="overflow:hidden">
+      
+      // Load initial employees
+      renderEmployees();
+
+      // Listen to filter and search events
+      document.getElementById('deptFilter').addEventListener('change', () => renderEmployees());
+      document.getElementById('employeeSearch').addEventListener('input', () => renderEmployees());
+      document.getElementById('sortFilter').addEventListener('change', () => renderEmployees());
+
+      // Add Employee Form Handler
+      document.getElementById('addEmployeeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const name = document.getElementById('empName').value;
+        const position = document.getElementById('empPosition').value;
+        const department = document.getElementById('empDept').value;
+        const email = document.getElementById('empEmail').value;
+        const phone = document.getElementById('empPhone').value;
+        const performance = parseInt(document.getElementById('empPerformance').value) || 0;
+        const attendance = parseInt(document.getElementById('empAttendance').value) || 0;
+        const color = document.getElementById('empColor').value;
+        const status = document.getElementById('empStatus').value;
+        
+        // Initials for avatar
+        const avatar = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+        
+        // Generate new ID
+        const maxId = CRMData.employees.reduce((max, emp) => emp.id > max ? emp.id : max, 0);
+        const newEmp = {
+          id: maxId + 1,
+          name,
+          position,
+          department,
+          email,
+          phone,
+          performance,
+          attendance,
+          avatar,
+          color,
+          status
+        };
+        
+        CRMData.employees.push(newEmp);
+        CRMData.save();
+
+        // Add recent activity log
+        const activity = {
+          id: Date.now(),
+          action: 'New employee added',
+          detail: `${name} joined as ${position} in ${department}`,
+          time: 'Just now',
+          icon: 'fa-user-plus',
+          color: color
+        };
+        CRMData.activities.unshift(activity);
+        CRMData.save();
+        
+        // Reset form and close modal
+        document.getElementById('addEmployeeForm').reset();
+        document.getElementById('addEmployeeModal').classList.remove('show');
+        document.body.style.overflow = '';
+        
+        // Refresh grid
+        renderEmployees();
+      });
+    });
+
+    function getEmployeeTasksCount(employeeName) {
+      let active = 0;
+      let completed = 0;
+      if (CRMData.tasks) {
+        ['todo', 'inProgress', 'review'].forEach(col => {
+          if (CRMData.tasks[col]) {
+            active += CRMData.tasks[col].filter(t => t.assignee.toLowerCase() === employeeName.toLowerCase()).length;
+          }
+        });
+        if (CRMData.tasks.completed) {
+          completed += CRMData.tasks.completed.filter(t => t.assignee.toLowerCase() === employeeName.toLowerCase()).length;
+        }
+      }
+      return { active, completed };
+    }
+
+    function renderEmployees() {
+      const grid = document.getElementById('employeesGrid');
+      const filteredDept = document.getElementById('deptFilter').value;
+      const searchQuery = document.getElementById('employeeSearch').value.toLowerCase().trim();
+      const sortVal = document.getElementById('sortFilter').value;
+
+      let filtered = [...CRMData.employees];
+
+      // Filter by department
+      if (filteredDept !== 'All Departments') {
+        filtered = filtered.filter(e => e.department === filteredDept);
+      }
+
+      // Filter by search query
+      if (searchQuery) {
+        filtered = filtered.filter(e => 
+          e.name.toLowerCase().includes(searchQuery) ||
+          e.position.toLowerCase().includes(searchQuery) ||
+          e.email.toLowerCase().includes(searchQuery)
+        );
+      }
+
+      // Sort
+      if (sortVal === 'name-asc') {
+        filtered.sort((a, b) => a.name.localeCompare(b.name));
+      } else if (sortVal === 'name-desc') {
+        filtered.sort((a, b) => b.name.localeCompare(a.name));
+      } else if (sortVal === 'perf-desc') {
+        filtered.sort((a, b) => b.performance - a.performance);
+      } else if (sortVal === 'attend-desc') {
+        filtered.sort((a, b) => b.attendance - a.attendance);
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-3 card animate-fade-in" style="padding:48px;text-align:center;grid-column:span 3">
+            <i class="fa-solid fa-users-slash text-secondary" style="font-size:48px;margin-bottom:16px"></i>
+            <h3 style="font-size:18px;font-weight:600;margin:0 0 8px">No Employees Found</h3>
+            <p style="color:var(--text-secondary);margin:0">No employees match the selected criteria.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((e, i) => {
+        const tasksCount = getEmployeeTasksCount(e.name);
+        return `
+        <div class="card card-hover-lift animate-fade-in-up stagger-${(i % 3) + 1}" style="overflow:hidden">
           <div style="height:80px;background:linear-gradient(135deg,${e.color},${e.color}88)"></div>
           <div class="card-body" style="margin-top:-40px">
             <div class="table-avatar" style="width:72px;height:72px;font-size:24px;background:${e.color};border:4px solid var(--card);margin-bottom:12px">${e.avatar}</div>
             <h3 style="font-size:18px;font-weight:700;margin:0 0 4px">${e.name}</h3>
-            <p style="margin:0 0 4px;color:var(--text-secondary);font-size:14px">${e.position}</p>
-            <span class="badge badge-primary">${e.department}</span>
+            <p style="margin:0 0 8px;color:var(--text-secondary);font-size:14px">${e.position}</p>
+            <div class="flex items-center gap-2 flex-wrap" style="margin-bottom:12px">
+              <span class="badge badge-primary">${e.department}</span>
+              ${CRMApp.getStatusBadge(e.status || 'active')}
+            </div>
 
-            <div style="margin-top:20px">
+            <div style="margin-top:14px;padding:8px 0;border-bottom:1px solid var(--border);border-top:1px solid var(--border);margin-bottom:14px;font-size:13px;color:var(--text-secondary)">
+              <i class="fa-solid fa-list-check text-primary"></i> Tasks: <strong>${tasksCount.active}</strong> active, <strong>${tasksCount.completed}</strong> completed
+            </div>
+
+            <div>
               <div style="margin-bottom:12px">
                 <div class="flex items-center justify-between" style="margin-bottom:4px">
                   <span style="font-size:13px;color:var(--text-secondary)">Performance</span>
                   <span style="font-size:13px;font-weight:600">${e.performance}%</span>
                 </div>
-                <div class="progress-bar"><div class="progress-fill" style="width:${e.performance}%;background:var(--primary)"></div></div>
+                <div class="progress-bar"><div class="progress-fill progress-glow" style="width:${e.performance}%;background:var(--primary)"></div></div>
               </div>
               <div>
                 <div class="flex items-center justify-between" style="margin-bottom:4px">
@@ -98,12 +319,13 @@
             </div>
 
             <div class="flex gap-2" style="margin-top:16px">
-              <button class="btn btn-sm btn-secondary" style="flex:1"><i class="fa-solid fa-envelope"></i> Message</button>
-              <button class="btn btn-sm btn-primary" style="flex:1"><i class="fa-solid fa-eye"></i> View</button>
+              <a href="mailto:${e.email}" class="btn btn-sm btn-secondary" style="flex:1"><i class="fa-solid fa-envelope"></i> Email</a>
+              <a href="employee-profile.html?id=${e.id}" class="btn btn-sm btn-primary" style="flex:1"><i class="fa-solid fa-eye"></i> View</a>
             </div>
           </div>
-        </div>`).join('');
-    });
+        </div>`;
+      }).join('');
+    }
   </script>
 </body>
 </html>

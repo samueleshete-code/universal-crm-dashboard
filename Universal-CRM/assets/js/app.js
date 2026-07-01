@@ -144,12 +144,19 @@ const CRMApp = {
       proposal: 'badge-warning',
       won: 'badge-success',
       lost: 'badge-danger',
-      high: 'badge-danger',
-      medium: 'badge-warning',
-      low: 'badge-secondary'
+      high: 'badge-priority-high',
+      medium: 'badge-priority-medium',
+      low: 'badge-priority-low',
+      remote: 'badge-remote',
+      away: 'badge-away',
+      'on-leave': 'badge-on-leave'
+    };
+    const displayMap = {
+      'on-leave': 'On Leave'
     };
     const cls = map[status] || 'badge-secondary';
-    return `<span class="badge ${cls}">${status.charAt(0).toUpperCase() + status.slice(1)}</span>`;
+    const text = displayMap[status] || (status.charAt(0).toUpperCase() + status.slice(1));
+    return `<span class="badge ${cls}">${text}</span>`;
   },
 
   /**
@@ -174,7 +181,7 @@ const CRMApp = {
   },
 
   /**
-   * Kanban drag and drop (visual only)
+   * Kanban drag and drop (persistent)
    */
   initKanban() {
     const cards = document.querySelectorAll('.kanban-card');
@@ -208,10 +215,76 @@ const CRMApp = {
         column.classList.remove('drag-over');
       });
 
-      column.addEventListener('drop', () => {
+      column.addEventListener('drop', (e) => {
+        e.preventDefault();
         column.classList.remove('drag-over');
+        const dragging = document.querySelector('.dragging');
+        if (dragging) {
+          const taskId = dragging.dataset.taskId;
+          const targetCol = column.dataset.column;
+          if (taskId && targetCol) {
+            this.moveTask(taskId, targetCol);
+            if (typeof renderKanban === 'function') {
+              renderKanban();
+              this.initKanban(); // Re-initialize drag handlers on newly rendered cards
+            }
+          }
+        }
       });
     });
+  },
+
+  /**
+   * Move task from its current column to a target column persistently
+   */
+  moveTask(taskId, targetColumn) {
+    taskId = parseInt(taskId);
+    let foundTask = null;
+    let sourceCol = null;
+
+    if (!window.CRMData || !window.CRMData.tasks) return false;
+
+    const keys = ['todo', 'inProgress', 'review', 'completed'];
+    for (const key of keys) {
+      if (window.CRMData.tasks[key]) {
+        const idx = window.CRMData.tasks[key].findIndex(t => t.id === taskId);
+        if (idx !== -1) {
+          foundTask = window.CRMData.tasks[key].splice(idx, 1)[0];
+          sourceCol = key;
+          break;
+        }
+      }
+    }
+
+    if (foundTask) {
+      if (!window.CRMData.tasks[targetColumn]) {
+        window.CRMData.tasks[targetColumn] = [];
+      }
+      window.CRMData.tasks[targetColumn].push(foundTask);
+      
+      // Save changes
+      if (typeof window.CRMData.save === 'function') {
+        window.CRMData.save();
+      }
+
+      // Log activity
+      if (window.CRMData.activities) {
+        const activity = {
+          id: Date.now(),
+          action: 'Task updated',
+          detail: `"${foundTask.title}" moved to ${targetColumn.replace(/([A-Z])/g, ' $1').toLowerCase()}`,
+          time: 'Just now',
+          icon: 'fa-tasks',
+          color: '#F59E0B'
+        };
+        window.CRMData.activities.unshift(activity);
+        if (typeof window.CRMData.save === 'function') {
+          window.CRMData.save();
+        }
+      }
+      return true;
+    }
+    return false;
   },
 
   /**

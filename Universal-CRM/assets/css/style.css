@@ -1299,3 +1299,47 @@ body {
 .hidden { display: none !important; }
 
 .col-span-2 { grid-column: span 2; }
+
+/* Custom Badge and Profile Styles */
+.badge-remote { background: #CCFBF1; color: #0F766E; }
+.badge-away { background: #FFEDD5; color: #C2410C; }
+.badge-on-leave { background: #F3F4F6; color: #4B5563; }
+
+.dark .badge-remote { background: rgba(15, 118, 110, 0.25); color: #2DD4BF; }
+.dark .badge-away { background: rgba(194, 65, 12, 0.25); color: #FDBA74; }
+.dark .badge-on-leave { background: rgba(75, 85, 99, 0.25); color: #D1D5DB; }
+
+.badge-priority-high { background: #FEE2E2; color: #991B1B; font-weight: 600; }
+.badge-priority-medium { background: #FEF3C7; color: #92400E; font-weight: 600; }
+.badge-priority-low { background: #F1F5F9; color: #475569; font-weight: 600; }
+
+.dark .badge-priority-high { background: rgba(153, 27, 27, 0.25); color: #FCA5A5; }
+.dark .badge-priority-medium { background: rgba(146, 64, 14, 0.25); color: #FCD34D; }
+.dark .badge-priority-low { background: rgba(71, 85, 105, 0.25); color: #94A3B8; }
+
+.profile-banner {
+  height: 140px;
+  border-radius: var(--card-radius) var(--card-radius) 0 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 20%, rgba(15, 23, 42, 0.5) 100%);
+}
+
+/* Card hover and glow effects */
+.card-hover-lift {
+  transition: var(--transition);
+}
+.card-hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.progress-glow {
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.2);
+}
+
