@@ -46,10 +46,11 @@
         </div>
 
         <div class="grid grid-cols-3 gap-4">
-          <div class="card animate-fade-in-up">
+          <div class="card animate-fade-in-up col-span-1">
             <div class="card-body">
               <nav class="settings-nav" role="tablist">
                 <button class="settings-nav-item active" data-panel="profile" role="tab" aria-selected="true"><i class="fa-solid fa-user"></i> Profile Settings</button>
+                <button class="settings-nav-item" data-panel="company" role="tab"><i class="fa-solid fa-building"></i> Company Settings</button>
                 <button class="settings-nav-item" data-panel="password" role="tab"><i class="fa-solid fa-lock"></i> Password</button>
                 <button class="settings-nav-item" data-panel="notifications" role="tab"><i class="fa-solid fa-bell"></i> Notifications</button>
                 <button class="settings-nav-item" data-panel="appearance" role="tab"><i class="fa-solid fa-palette"></i> Appearance</button>
@@ -58,27 +59,92 @@
             </div>
           </div>
 
-          <div class="card animate-fade-in-up" style="grid-column:span 2">
+          <div class="card animate-fade-in-up col-span-2">
             <!-- Profile Settings -->
             <div class="settings-panel active" id="panel-profile">
               <div class="card-header"><h2 class="card-title">Profile Settings</h2></div>
               <div class="card-body">
-                <form aria-label="Profile settings">
+                <form aria-label="Profile settings" id="profileSettingsForm" onsubmit="return false;">
                   <div class="flex items-center gap-4" style="margin-bottom:24px">
-                    <div class="profile-avatar" style="width:72px;height:72px;font-size:24px">SM</div>
+                    <div class="profile-avatar" id="settingsAvatarPreview" style="width:72px;height:72px;font-size:24px">SM</div>
                     <div>
-                      <button type="button" class="btn btn-sm btn-secondary">Change Photo</button>
+                      <button type="button" class="btn btn-sm btn-secondary" id="changePhotoBtn">Change Photo</button>
                       <p style="font-size:12px;color:var(--text-secondary);margin:8px 0 0">JPG, PNG. Max 2MB</p>
                     </div>
                   </div>
                   <div class="grid grid-cols-2 gap-4">
-                    <div class="form-group"><label class="form-label">First Name</label><input type="text" class="form-input" value="Sarah"></div>
-                    <div class="form-group"><label class="form-label">Last Name</label><input type="text" class="form-input" value="Mitchell"></div>
+                    <div class="form-group"><label class="form-label" for="settingsFirstName">First Name</label><input type="text" id="settingsFirstName" class="form-input"></div>
+                    <div class="form-group"><label class="form-label" for="settingsLastName">Last Name</label><input type="text" id="settingsLastName" class="form-input"></div>
                   </div>
-                  <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" value="sarah.mitchell@universalcrm.com"></div>
-                  <div class="form-group"><label class="form-label">Phone</label><input type="tel" class="form-input" value="+1 (555) 123-4567"></div>
-                  <div class="form-group"><label class="form-label">Bio</label><textarea class="form-textarea">Experienced sales leader with 8+ years in B2B SaaS.</textarea></div>
-                  <button type="button" class="btn btn-primary">Save Changes</button>
+                  <div class="form-group"><label class="form-label" for="settingsEmail">Email</label><input type="email" id="settingsEmail" class="form-input"></div>
+                  <div class="form-group"><label class="form-label" for="settingsPhone">Phone</label><input type="tel" id="settingsPhone" class="form-input"></div>
+                  <div class="form-group"><label class="form-label" for="settingsLocation">Location</label><input type="text" id="settingsLocation" class="form-input"></div>
+                  <div class="form-group"><label class="form-label" for="settingsBio">Bio</label><textarea id="settingsBio" class="form-textarea"></textarea></div>
+                  <div class="form-group">
+                    <label class="form-label" for="settingsSkills">Skills (comma-separated)</label>
+                    <input type="text" id="settingsSkills" class="form-input" placeholder="e.g. Sales Strategy, CRM Management, Negotiation">
+                  </div>
+                  <div class="grid grid-cols-3 gap-4">
+                    <div class="form-group"><label class="form-label" for="settingsLinkedin">LinkedIn URL</label><input type="text" id="settingsLinkedin" class="form-input" placeholder="https://linkedin.com/in/username"></div>
+                    <div class="form-group"><label class="form-label" for="settingsTwitter">Twitter/X URL</label><input type="text" id="settingsTwitter" class="form-input" placeholder="https://twitter.com/username"></div>
+                    <div class="form-group"><label class="form-label" for="settingsGithub">GitHub URL</label><input type="text" id="settingsGithub" class="form-input" placeholder="https://github.com/username"></div>
+                  </div>
+                  <button type="button" class="btn btn-primary" id="saveProfileBtn">Save Changes</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Company Settings -->
+            <div class="settings-panel" id="panel-company">
+              <div class="card-header"><h2 class="card-title">Company Settings</h2></div>
+              <div class="card-body">
+                <form aria-label="Company settings" id="companySettingsForm" onsubmit="return false;">
+                  <div class="form-group">
+                    <label class="form-label" for="companyName">Company Name</label>
+                    <input type="text" id="companyName" class="form-input">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="companyDomain">Company Domain</label>
+                    <input type="text" id="companyDomain" class="form-input">
+                  </div>
+                  <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                      <label class="form-label" for="companyEmail">Company Email</label>
+                      <input type="email" id="companyEmail" class="form-input">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="companyPhone">Company Phone</label>
+                      <input type="tel" id="companyPhone" class="form-input">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="companyAddress">Company Address</label>
+                    <input type="text" id="companyAddress" class="form-input">
+                  </div>
+                  <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                      <label class="form-label" for="companyIndustry">Industry</label>
+                      <select id="companyIndustry" class="form-select">
+                        <option>Technology / SaaS</option>
+                        <option>Finance / FinTech</option>
+                        <option>Healthcare</option>
+                        <option>Retail / E-commerce</option>
+                        <option>Real Estate</option>
+                        <option>Other</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="companySize">Company Size</label>
+                      <select id="companySize" class="form-select">
+                        <option>1-10 employees</option>
+                        <option>11-50 employees</option>
+                        <option>51-200 employees</option>
+                        <option>201-500 employees</option>
+                        <option>500+ employees</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-primary" id="saveCompanyBtn">Save Company Settings</button>
                 </form>
               </div>
             </div>
@@ -87,11 +153,11 @@
             <div class="settings-panel" id="panel-password">
               <div class="card-header"><h2 class="card-title">Change Password</h2></div>
               <div class="card-body">
-                <form aria-label="Change password">
-                  <div class="form-group"><label class="form-label">Current Password</label><input type="password" class="form-input" placeholder="Enter current password"></div>
-                  <div class="form-group"><label class="form-label">New Password</label><input type="password" class="form-input" placeholder="Enter new password"></div>
-                  <div class="form-group"><label class="form-label">Confirm Password</label><input type="password" class="form-input" placeholder="Confirm new password"></div>
-                  <button type="button" class="btn btn-primary">Update Password</button>
+                <form aria-label="Change password" id="passwordForm" onsubmit="return false;">
+                  <div class="form-group"><label class="form-label" for="settingsCurrentPassword">Current Password</label><input type="password" id="settingsCurrentPassword" class="form-input" placeholder="Enter current password"></div>
+                  <div class="form-group"><label class="form-label" for="settingsNewPassword">New Password</label><input type="password" id="settingsNewPassword" class="form-input" placeholder="Enter new password"></div>
+                  <div class="form-group"><label class="form-label" for="settingsConfirmPassword">Confirm Password</label><input type="password" id="settingsConfirmPassword" class="form-input" placeholder="Confirm new password"></div>
+                  <button type="button" class="btn btn-primary" id="updatePasswordBtn">Update Password</button>
                 </form>
               </div>
             </div>
@@ -100,11 +166,11 @@
             <div class="settings-panel" id="panel-notifications">
               <div class="card-header"><h2 class="card-title">Notification Preferences</h2></div>
               <div class="card-body">
-                <div class="settings-row"><div><strong style="font-size:14px">Email Notifications</strong><p style="font-size:13px;color:var(--text-secondary);margin:4px 0 0">Receive email updates about activity</p></div><button class="toggle-switch active" aria-label="Toggle email notifications"></button></div>
-                <div class="settings-row"><div><strong style="font-size:14px">Push Notifications</strong><p style="font-size:13px;color:var(--text-secondary);margin:4px 0 0">Browser push notifications</p></div><button class="toggle-switch active" aria-label="Toggle push notifications"></button></div>
-                <div class="settings-row"><div><strong style="font-size:14px">Meeting Reminders</strong><p style="font-size:13px;color:var(--text-secondary);margin:4px 0 0">Get reminded before meetings</p></div><button class="toggle-switch active" aria-label="Toggle meeting reminders"></button></div>
-                <div class="settings-row"><div><strong style="font-size:14px">Task Updates</strong><p style="font-size:13px;color:var(--text-secondary);margin:4px 0 0">Notifications when tasks are updated</p></div><button class="toggle-switch" aria-label="Toggle task updates"></button></div>
-                <div class="settings-row"><div><strong style="font-size:14px">Weekly Reports</strong><p style="font-size:13px;color:var(--text-secondary);margin:4px 0 0">Receive weekly summary reports</p></div><button class="toggle-switch active" aria-label="Toggle weekly reports"></button></div>
+                <div class="settings-row"><div><strong style="font-size:14px">Email Notifications</strong><p style="font-size:13px;color:var(--text-secondary);margin:4px 0 0">Receive email updates about activity</p></div><button class="toggle-switch" id="notifEmail" aria-label="Toggle email notifications"></button></div>
+                <div class="settings-row"><div><strong style="font-size:14px">Push Notifications</strong><p style="font-size:13px;color:var(--text-secondary);margin:4px 0 0">Browser push notifications</p></div><button class="toggle-switch" id="notifPush" aria-label="Toggle push notifications"></button></div>
+                <div class="settings-row"><div><strong style="font-size:14px">Meeting Reminders</strong><p style="font-size:13px;color:var(--text-secondary);margin:4px 0 0">Get reminded before meetings</p></div><button class="toggle-switch" id="notifMeeting" aria-label="Toggle meeting reminders"></button></div>
+                <div class="settings-row"><div><strong style="font-size:14px">Task Updates</strong><p style="font-size:13px;color:var(--text-secondary);margin:4px 0 0">Notifications when tasks are updated</p></div><button class="toggle-switch" id="notifTask" aria-label="Toggle task updates"></button></div>
+                <div class="settings-row"><div><strong style="font-size:14px">Weekly Reports</strong><p style="font-size:13px;color:var(--text-secondary);margin:4px 0 0">Receive weekly summary reports</p></div><button class="toggle-switch" id="notifWeekly" aria-label="Toggle weekly reports"></button></div>
               </div>
             </div>
 
@@ -113,8 +179,8 @@
               <div class="card-header"><h2 class="card-title">Appearance</h2></div>
               <div class="card-body">
                 <div class="settings-row"><div><strong style="font-size:14px">Dark Mode</strong><p style="font-size:13px;color:var(--text-secondary);margin:4px 0 0">Switch between light and dark theme</p></div><button class="toggle-switch" id="settingsDarkToggle" aria-label="Toggle dark mode"></button></div>
-                <div class="settings-row"><div><strong style="font-size:14px">Compact Mode</strong><p style="font-size:13px;color:var(--text-secondary);margin:4px 0 0">Reduce spacing for more content</p></div><button class="toggle-switch" aria-label="Toggle compact mode"></button></div>
-                <div class="form-group" style="margin-top:16px"><label class="form-label">Sidebar Position</label><select class="form-select"><option>Left (Default)</option><option>Right</option></select></div>
+                <div class="settings-row"><div><strong style="font-size:14px">Compact Mode</strong><p style="font-size:13px;color:var(--text-secondary);margin:4px 0 0">Reduce spacing for more content</p></div><button class="toggle-switch" id="settingsCompactToggle" aria-label="Toggle compact mode"></button></div>
+                <div class="form-group" style="margin-top:16px"><label class="form-label" for="settingsSidebarPos">Sidebar Position</label><select class="form-select" id="settingsSidebarPos"><option>Left (Default)</option><option>Right</option></select></div>
               </div>
             </div>
 
@@ -122,11 +188,11 @@
             <div class="settings-panel" id="panel-language">
               <div class="card-header"><h2 class="card-title">Language & Region</h2></div>
               <div class="card-body">
-                <div class="form-group"><label class="form-label">Language</label><select class="form-select"><option selected>English (US)</option><option>English (UK)</option><option>Spanish</option><option>French</option><option>German</option><option>Portuguese</option></select></div>
-                <div class="form-group"><label class="form-label">Timezone</label><select class="form-select"><option selected>Pacific Time (PT)</option><option>Mountain Time (MT)</option><option>Central Time (CT)</option><option>Eastern Time (ET)</option><option>UTC</option></select></div>
-                <div class="form-group"><label class="form-label">Date Format</label><select class="form-select"><option selected>MM/DD/YYYY</option><option>DD/MM/YYYY</option><option>YYYY-MM-DD</option></select></div>
-                <div class="form-group"><label class="form-label">Currency</label><select class="form-select"><option selected>USD ($)</option><option>EUR (€)</option><option>GBP (£)</option><option>JPY (¥)</option></select></div>
-                <button type="button" class="btn btn-primary">Save Preferences</button>
+                <div class="form-group"><label class="form-label" for="settingsLang">Language</label><select class="form-select" id="settingsLang"><option>English (US)</option><option>English (UK)</option><option>Spanish</option><option>French</option><option>German</option><option>Portuguese</option></select></div>
+                <div class="form-group"><label class="form-label" for="settingsTimezone">Timezone</label><select class="form-select" id="settingsTimezone"><option>Pacific Time (PT)</option><option>Mountain Time (MT)</option><option>Central Time (CT)</option><option>Eastern Time (ET)</option><option>UTC</option></select></div>
+                <div class="form-group"><label class="form-label" for="settingsDateFormat">Date Format</label><select class="form-select" id="settingsDateFormat"><option>MM/DD/YYYY</option><option>DD/MM/YYYY</option><option>YYYY-MM-DD</option></select></div>
+                <div class="form-group"><label class="form-label" for="settingsCurrency">Currency</label><select class="form-select" id="settingsCurrency"><option>USD ($)</option><option>EUR (€)</option><option>GBP (£)</option><option>JPY (¥)</option></select></div>
+                <button type="button" class="btn btn-primary" id="savePreferencesBtn">Save Preferences</button>
               </div>
             </div>
           </div>
@@ -142,8 +208,13 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       CRMApp.init('settings');
+      
+      const u = CRMData.user;
+      const c = CRMData.company || {};
+      const prefs = u.preferences || {};
+      const notifs = u.notifications || {};
 
-      // Settings tab navigation
+      // 1. Settings tab navigation
       document.querySelectorAll('.settings-nav-item').forEach(item => {
         item.addEventListener('click', () => {
           document.querySelectorAll('.settings-nav-item').forEach(i => { i.classList.remove('active'); i.setAttribute('aria-selected', 'false'); });
@@ -154,18 +225,281 @@
         });
       });
 
-      // Toggle switches in settings
-      document.querySelectorAll('.settings-panel .toggle-switch').forEach(toggle => {
-        toggle.addEventListener('click', () => toggle.classList.toggle('active'));
-      });
+      // 2. Populate form fields
+      // Profile Settings
+      const nameParts = (u.name || '').split(' ');
+      document.getElementById('settingsFirstName').value = nameParts[0] || '';
+      document.getElementById('settingsLastName').value = nameParts.slice(1).join(' ') || '';
+      document.getElementById('settingsEmail').value = u.email || '';
+      document.getElementById('settingsPhone').value = u.phone || '';
+      document.getElementById('settingsLocation').value = u.location || '';
+      document.getElementById('settingsBio').value = u.bio || '';
+      document.getElementById('settingsSkills').value = (u.skills || []).join(', ');
+      document.getElementById('settingsLinkedin').value = (u.social && u.social.linkedin) || '';
+      document.getElementById('settingsTwitter').value = (u.social && u.social.twitter) || '';
+      document.getElementById('settingsGithub').value = (u.social && u.social.github) || '';
+      
+      // Company Settings
+      document.getElementById('companyName').value = c.name || '';
+      document.getElementById('companyDomain').value = c.domain || '';
+      document.getElementById('companyEmail').value = c.email || '';
+      document.getElementById('companyPhone').value = c.phone || '';
+      document.getElementById('companyAddress').value = c.address || '';
+      if (c.industry) document.getElementById('companyIndustry').value = c.industry;
+      if (c.size) document.getElementById('companySize').value = c.size;
 
-      // Sync dark mode toggle
+      // Notifications
+      document.getElementById('notifEmail').classList.toggle('active', !!notifs.email);
+      document.getElementById('notifPush').classList.toggle('active', !!notifs.push);
+      document.getElementById('notifMeeting').classList.toggle('active', !!notifs.meeting);
+      document.getElementById('notifTask').classList.toggle('active', !!notifs.task);
+      document.getElementById('notifWeekly').classList.toggle('active', !!notifs.weekly);
+
+      // Appearance
+      document.getElementById('settingsCompactToggle').classList.toggle('active', !!prefs.compactMode);
+      document.getElementById('settingsSidebarPos').value = prefs.sidebarPosition || 'Left (Default)';
+      
+      // Language
+      if (prefs.language) document.getElementById('settingsLang').value = prefs.language;
+      if (prefs.timezone) document.getElementById('settingsTimezone').value = prefs.timezone;
+      if (prefs.dateFormat) document.getElementById('settingsDateFormat').value = prefs.dateFormat;
+      if (prefs.currency) document.getElementById('settingsCurrency').value = prefs.currency;
+
+      // Sync dark mode toggle state
       const settingsDark = document.getElementById('settingsDarkToggle');
       if (localStorage.getItem('crm-dark-mode') === 'true') settingsDark?.classList.add('active');
-      settingsDark?.addEventListener('click', () => {
-        const dark = document.documentElement.classList.toggle('dark');
-        settingsDark.classList.toggle('active', dark);
-        localStorage.setItem('crm-dark-mode', dark);
+
+      // Update avatars & sidebar/brand in real-time
+      updateHeaderAndSidebarUI();
+
+      function updateHeaderAndSidebarUI() {
+        // Settings avatar preview
+        const settingsAvatar = document.getElementById('settingsAvatarPreview');
+        if (settingsAvatar) {
+          const isImg = CRMData.user.avatar && (CRMData.user.avatar.startsWith('data:image/') || CRMData.user.avatar.startsWith('http'));
+          if (isImg) {
+            settingsAvatar.style.backgroundImage = `url(${CRMData.user.avatar})`;
+            settingsAvatar.style.backgroundSize = 'cover';
+            settingsAvatar.style.backgroundPosition = 'center';
+            settingsAvatar.textContent = '';
+          } else {
+            settingsAvatar.style.backgroundImage = '';
+            settingsAvatar.textContent = CRMData.user.avatar;
+          }
+        }
+
+        // Navbar profile dropdown button
+        const navAvatar = document.querySelector('.navbar-profile .profile-avatar');
+        if (navAvatar) {
+          const isImg = CRMData.user.avatar && (CRMData.user.avatar.startsWith('data:image/') || CRMData.user.avatar.startsWith('http'));
+          if (isImg) {
+            navAvatar.style.backgroundImage = `url(${CRMData.user.avatar})`;
+            navAvatar.style.backgroundSize = 'cover';
+            navAvatar.style.backgroundPosition = 'center';
+            navAvatar.textContent = '';
+          } else {
+            navAvatar.style.backgroundImage = '';
+            navAvatar.textContent = CRMData.user.avatar;
+          }
+        }
+
+        // Profile name/role
+        const navName = document.querySelector('.navbar-profile .profile-name');
+        const navRole = document.querySelector('.navbar-profile .profile-role');
+        if (navName) navName.textContent = CRMData.user.name;
+        if (navRole) navRole.textContent = CRMData.user.role;
+
+        // Profile dropdown menu header
+        const dropHeader = document.querySelector('#profileDropdown .dropdown-header');
+        if (dropHeader) dropHeader.textContent = CRMData.user.name;
+
+        // Sidebar brand name
+        const sidebarBrand = document.querySelector('.sidebar-brand');
+        if (sidebarBrand && CRMData.company) {
+          sidebarBrand.textContent = CRMData.company.name;
+        }
+      }
+
+      // Profile Photo Upload Setup
+      const changePhotoBtn = document.getElementById('changePhotoBtn');
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'image/*';
+      fileInput.style.display = 'none';
+      document.body.appendChild(fileInput);
+
+      changePhotoBtn.addEventListener('click', () => {
+        fileInput.click();
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          if (file.size > 2 * 1024 * 1024) {
+            CRMToast.show('Error', 'File size exceeds 2MB limit.', 'error');
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = function(evt) {
+            CRMData.user.avatar = evt.target.result;
+            CRMData.save();
+            updateHeaderAndSidebarUI();
+            CRMToast.show('Photo Updated', 'Your profile picture has been updated.');
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      // 3. Action Bindings
+      // Profile Settings Save
+      document.getElementById('saveProfileBtn').addEventListener('click', () => {
+        const firstName = document.getElementById('settingsFirstName').value.trim();
+        const lastName = document.getElementById('settingsLastName').value.trim();
+        const email = document.getElementById('settingsEmail').value.trim();
+        const phone = document.getElementById('settingsPhone').value.trim();
+        const location = document.getElementById('settingsLocation').value.trim();
+        const bio = document.getElementById('settingsBio').value.trim();
+        const skillsRaw = document.getElementById('settingsSkills').value;
+        const linkedin = document.getElementById('settingsLinkedin').value.trim();
+        const twitter = document.getElementById('settingsTwitter').value.trim();
+        const github = document.getElementById('settingsGithub').value.trim();
+
+        if (!firstName || !lastName || !email) {
+          CRMToast.show('Error', 'First Name, Last Name, and Email are required.', 'error');
+          return;
+        }
+
+        CRMData.user.name = firstName + ' ' + lastName;
+        CRMData.user.email = email;
+        CRMData.user.phone = phone;
+        CRMData.user.location = location;
+        CRMData.user.bio = bio;
+        CRMData.user.skills = skillsRaw.split(',').map(s => s.trim()).filter(s => s.length > 0);
+        CRMData.user.social = {
+          linkedin: linkedin,
+          twitter: twitter,
+          github: github
+        };
+        
+        // Calculate initials only if it's not already a custom image base64
+        const currentAvatar = CRMData.user.avatar;
+        const isCustomImg = currentAvatar && (currentAvatar.startsWith('data:image/') || currentAvatar.startsWith('http'));
+        if (!isCustomImg) {
+          CRMData.user.avatar = (firstName[0] + lastName[0]).toUpperCase();
+        }
+
+        CRMData.save();
+        updateHeaderAndSidebarUI();
+        CRMToast.show('Profile Updated', 'Your profile details have been saved successfully.');
+      });
+
+      // Company Settings Save
+      document.getElementById('saveCompanyBtn').addEventListener('click', () => {
+        const companyName = document.getElementById('companyName').value.trim();
+        const companyDomain = document.getElementById('companyDomain').value.trim();
+        const companyEmail = document.getElementById('companyEmail').value.trim();
+        const companyPhone = document.getElementById('companyPhone').value.trim();
+        const companyAddress = document.getElementById('companyAddress').value.trim();
+        const companyIndustry = document.getElementById('companyIndustry').value;
+        const companySize = document.getElementById('companySize').value;
+
+        if (!companyName) {
+          CRMToast.show('Error', 'Company Name is required.', 'error');
+          return;
+        }
+
+        CRMData.company = {
+          name: companyName,
+          domain: companyDomain,
+          email: companyEmail,
+          phone: companyPhone,
+          address: companyAddress,
+          industry: companyIndustry,
+          size: companySize
+        };
+
+        CRMData.save();
+        updateHeaderAndSidebarUI();
+        CRMToast.show('Company Updated', 'Company details and configurations have been saved.');
+      });
+
+      // Password Update
+      document.getElementById('updatePasswordBtn').addEventListener('click', () => {
+        const curPass = document.getElementById('settingsCurrentPassword').value;
+        const newPass = document.getElementById('settingsNewPassword').value;
+        const confPass = document.getElementById('settingsConfirmPassword').value;
+
+        if (!curPass || !newPass || !confPass) {
+          CRMToast.show('Error', 'Please fill in all password fields.', 'error');
+          return;
+        }
+
+        if (newPass !== confPass) {
+          CRMToast.show('Error', 'New passwords do not match.', 'error');
+          return;
+        }
+
+        // Clear values
+        document.getElementById('settingsCurrentPassword').value = '';
+        document.getElementById('settingsNewPassword').value = '';
+        document.getElementById('settingsConfirmPassword').value = '';
+
+        CRMToast.show('Password Changed', 'Your account password has been updated.');
+      });
+
+      // Notifications Toggle Bindings
+      document.querySelectorAll('.settings-panel .toggle-switch').forEach(toggle => {
+        toggle.addEventListener('click', () => {
+          // If dark toggle or compact toggle, handle separately
+          if (toggle.id === 'settingsDarkToggle') return;
+          if (toggle.id === 'settingsCompactToggle') {
+            const compact = toggle.classList.toggle('active');
+            CRMData.user.preferences.compactMode = compact;
+            document.body.classList.toggle('compact', compact);
+            CRMData.save();
+            CRMToast.show('Compact Mode', `Compact layout has been ${compact ? 'enabled' : 'disabled'}.`);
+            return;
+          }
+          
+          toggle.classList.toggle('active');
+          
+          CRMData.user.notifications = {
+            email: document.getElementById('notifEmail').classList.contains('active'),
+            push: document.getElementById('notifPush').classList.contains('active'),
+            meeting: document.getElementById('notifMeeting').classList.contains('active'),
+            task: document.getElementById('notifTask').classList.contains('active'),
+            weekly: document.getElementById('notifWeekly').classList.contains('active')
+          };
+          
+          CRMData.save();
+          CRMToast.show('Preferences Saved', 'Notification options updated.');
+        });
+      });
+
+      // Sidebar Position dropdown change
+      document.getElementById('settingsSidebarPos').addEventListener('change', (e) => {
+        const pos = e.target.value;
+        CRMData.user.preferences.sidebarPosition = pos;
+        
+        if (pos === 'Right') {
+          document.body.classList.add('sidebar-right');
+        } else {
+          document.body.classList.remove('sidebar-right');
+        }
+        
+        CRMData.save();
+        CRMToast.show('Appearance Saved', `Sidebar position set to ${pos}.`);
+      });
+
+      // Language & Region Save
+      document.getElementById('savePreferencesBtn').addEventListener('click', () => {
+        CRMData.user.preferences.language = document.getElementById('settingsLang').value;
+        CRMData.user.preferences.timezone = document.getElementById('settingsTimezone').value;
+        CRMData.user.preferences.dateFormat = document.getElementById('settingsDateFormat').value;
+        CRMData.user.preferences.currency = document.getElementById('settingsCurrency').value;
+
+        CRMData.save();
+        CRMToast.show('Preferences Saved', 'Language & regional settings have been updated.');
       });
     });
   </script>

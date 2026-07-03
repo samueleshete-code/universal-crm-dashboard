@@ -52,14 +52,14 @@
               </div>
               <div class="flex gap-2">
                 <a href="settings.html" class="btn btn-secondary"><i class="fa-solid fa-pen"></i> Edit Profile</a>
-                <button class="btn btn-primary"><i class="fa-solid fa-share"></i> Share</button>
+                <button class="btn btn-primary" data-modal-open="shareModal"><i class="fa-solid fa-share"></i> Share</button>
               </div>
             </div>
           </div>
         </div>
 
         <div class="grid grid-cols-3 gap-4">
-          <div style="grid-column:span 1">
+          <div class="col-span-1">
             <div class="card animate-fade-in-up" style="margin-bottom:24px">
               <div class="card-header"><h2 class="card-title">About</h2></div>
               <div class="card-body">
@@ -96,7 +96,7 @@
             </div>
           </div>
 
-          <div style="grid-column:span 2">
+          <div class="col-span-2">
             <div class="card animate-fade-in-up">
               <div class="card-header"><h2 class="card-title">Recent Activity</h2></div>
               <div class="card-body">
@@ -125,6 +125,30 @@
     </div>
   </div>
 
+  <!-- Share Modal -->
+  <div class="modal-overlay" id="shareModal">
+    <div class="modal animate-scale-in">
+      <div class="modal-header">
+        <h3 class="modal-title">Share Profile</h3>
+        <button class="btn-icon btn-secondary" data-modal-close aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px">Copy the link below to share Sarah Mitchell's profile internally.</p>
+        <div class="flex gap-2" style="margin-bottom:16px">
+          <input type="text" class="form-input" id="shareLinkInput" readonly aria-label="Profile link">
+          <button class="btn btn-primary" id="copyShareLinkBtn"><i class="fa-solid fa-copy"></i> Copy</button>
+        </div>
+        <div class="flex justify-between items-center" style="padding-top:16px;border-top:1px solid var(--border)">
+          <div>
+            <strong style="font-size:14px">Enable Public Access</strong>
+            <p style="font-size:12px;color:var(--text-secondary);margin:2px 0 0">Allow anyone with the link to view this profile</p>
+          </div>
+          <button class="toggle-switch" aria-label="Toggle public access" id="publicAccessToggle"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="assets/js/dummy-data.js"></script>
   <script src="assets/js/sidebar.js"></script>
   <script src="assets/js/app.js"></script>
@@ -133,7 +157,18 @@
       CRMApp.init('profile');
       const u = CRMData.user;
 
-      document.getElementById('userAvatar').textContent = u.avatar;
+      const userAvatar = document.getElementById('userAvatar');
+      const isImg = u.avatar && (u.avatar.startsWith('data:image/') || u.avatar.startsWith('http'));
+      if (isImg) {
+        userAvatar.style.backgroundImage = `url(${u.avatar})`;
+        userAvatar.style.backgroundSize = 'cover';
+        userAvatar.style.backgroundPosition = 'center';
+        userAvatar.textContent = '';
+      } else {
+        userAvatar.style.backgroundImage = '';
+        userAvatar.textContent = u.avatar;
+      }
+
       document.getElementById('userName').textContent = u.name;
       document.getElementById('userRole').textContent = u.role;
       document.getElementById('userLocation').textContent = u.location;
@@ -144,6 +179,16 @@
       document.getElementById('skillsContainer').innerHTML = u.skills.map(s =>
         `<span class="skill-tag">${s}</span>`).join('');
 
+      // Social Links Dynamic Binding
+      const social = u.social || {};
+      const linkedinBtn = document.querySelector('[aria-label="LinkedIn"]');
+      const twitterBtn = document.querySelector('[aria-label="Twitter"]');
+      const githubBtn = document.querySelector('[aria-label="GitHub"]');
+
+      if (linkedinBtn) linkedinBtn.href = social.linkedin || '#';
+      if (twitterBtn) twitterBtn.href = social.twitter || '#';
+      if (githubBtn) githubBtn.href = social.github || '#';
+
       document.getElementById('userActivity').innerHTML = CRMData.activities.map(a => `
         <div class="timeline-item">
           <div class="timeline-dot" style="background:${a.color}"></div>
@@ -153,6 +198,30 @@
             <p style="margin:4px 0 0;font-size:13px;color:var(--text-secondary)">${a.detail}</p>
           </div>
         </div>`).join('');
+
+      // Set share link
+      document.getElementById('shareLinkInput').value = window.location.href;
+
+      // Copy share link
+      document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
+        const input = document.getElementById('shareLinkInput');
+        input.select();
+        input.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(input.value)
+          .then(() => {
+            CRMToast.show('Link Copied', 'Profile link copied to clipboard!');
+          })
+          .catch(() => {
+            CRMToast.show('Error', 'Failed to copy link.', 'error');
+          });
+      });
+
+      // Public access toggle
+      const publicToggle = document.getElementById('publicAccessToggle');
+      publicToggle.addEventListener('click', () => {
+        const active = publicToggle.classList.toggle('active');
+        CRMToast.show('Access Updated', `Public access has been ${active ? 'enabled' : 'disabled'}.`);
+      });
     });
   </script>
 </body>

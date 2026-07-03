@@ -17,7 +17,31 @@ const defaultCRMData = {
       linkedin: '#',
       twitter: '#',
       github: '#'
+    },
+    preferences: {
+      compactMode: false,
+      sidebarPosition: 'Left (Default)',
+      language: 'English (US)',
+      timezone: 'Pacific Time (PT)',
+      dateFormat: 'MM/DD/YYYY',
+      currency: 'USD ($)'
+    },
+    notifications: {
+      email: true,
+      push: true,
+      meeting: true,
+      task: false,
+      weekly: true
     }
+  },
+  company: {
+    name: 'Universal CRM Corp',
+    domain: 'universalcrm.com',
+    email: 'info@universalcrm.com',
+    phone: '+1 (555) 987-6543',
+    address: '100 Pine St, San Francisco, CA 94111',
+    size: '51-200 employees',
+    industry: 'Technology / SaaS'
   },
 
   stats: {
@@ -170,6 +194,16 @@ const savedCRMData = typeof window !== 'undefined' ? localStorage.getItem('crm_d
 if (savedCRMData) {
   try {
     CRMData = JSON.parse(savedCRMData);
+    // Backfill defaults if missing
+    if (!CRMData.company) {
+      CRMData.company = defaultCRMData.company;
+    }
+    if (!CRMData.user.preferences) {
+      CRMData.user.preferences = defaultCRMData.user.preferences;
+    }
+    if (!CRMData.user.notifications) {
+      CRMData.user.notifications = defaultCRMData.user.notifications;
+    }
   } catch (e) {
     console.error("Error parsing saved CRM data from localStorage:", e);
   }
@@ -184,6 +218,7 @@ CRMData.save = function() {
   if (typeof window !== 'undefined') {
     localStorage.setItem('crm_data', JSON.stringify({
       user: CRMData.user,
+      company: CRMData.company,
       stats: CRMData.stats,
       customers: CRMData.customers,
       leads: CRMData.leads,

@@ -7,6 +7,7 @@ const CRMApp = {
    * Initialize the application
    */
   init(activePage) {
+    this.initPreferences();
     this.initDarkMode();
     this.initAnimatedCounters();
     this.initModals();
@@ -14,6 +15,29 @@ const CRMApp = {
 
     if (typeof SidebarNav !== 'undefined') {
       SidebarNav.init(activePage);
+    }
+  },
+
+  /**
+   * Initialize preferences (compact mode, sidebar position)
+   */
+  initPreferences() {
+    if (window.CRMData && window.CRMData.user && window.CRMData.user.preferences) {
+      const prefs = window.CRMData.user.preferences;
+      
+      // Compact mode
+      if (prefs.compactMode) {
+        document.body.classList.add('compact');
+      } else {
+        document.body.classList.remove('compact');
+      }
+      
+      // Sidebar position
+      if (prefs.sidebarPosition === 'Right') {
+        document.body.classList.add('sidebar-right');
+      } else {
+        document.body.classList.remove('sidebar-right');
+      }
     }
   },
 
@@ -32,11 +56,21 @@ const CRMApp = {
 
     // Use event delegation since navbar is dynamically rendered
     document.addEventListener('click', (e) => {
-      if (e.target.id === 'darkModeToggle' || e.target.closest('#darkModeToggle')) {
-        const btn = document.getElementById('darkModeToggle');
+      const isHeaderToggle = e.target.id === 'darkModeToggle' || e.target.closest('#darkModeToggle');
+      const isSettingsToggle = e.target.id === 'settingsDarkToggle' || e.target.closest('#settingsDarkToggle');
+      
+      if (isHeaderToggle || isSettingsToggle) {
         const dark = document.documentElement.classList.toggle('dark');
-        btn?.classList.toggle('active', dark);
-        btn?.setAttribute('aria-checked', dark ? 'true' : 'false');
+        
+        const headerBtn = document.getElementById('darkModeToggle');
+        const settingsBtn = document.getElementById('settingsDarkToggle');
+        
+        headerBtn?.classList.toggle('active', dark);
+        headerBtn?.setAttribute('aria-checked', dark ? 'true' : 'false');
+        
+        settingsBtn?.classList.toggle('active', dark);
+        settingsBtn?.setAttribute('aria-checked', dark ? 'true' : 'false');
+        
         localStorage.setItem('crm-dark-mode', dark);
       }
     });
@@ -300,6 +334,55 @@ const CRMApp = {
   }
 };
 
+const CRMToast = {
+  show(title, message, type = 'success') {
+    let container = document.querySelector('.toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.className = 'toast-container';
+      document.body.appendChild(container);
+    }
+    
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    
+    let iconCls = 'fa-check';
+    if (type === 'error') iconCls = 'fa-xmark';
+    if (type === 'info') iconCls = 'fa-info';
+    
+    toast.innerHTML = `
+      <div class="toast-icon"><i class="fa-solid ${iconCls}"></i></div>
+      <div class="toast-content">
+        <h4 class="toast-title">${title}</h4>
+        <p class="toast-message">${message}</p>
+      </div>
+      <button class="toast-close" aria-label="Close toast"><i class="fa-solid fa-xmark"></i></button>
+      <div class="toast-progress"></div>
+    `;
+    
+    container.appendChild(toast);
+    
+    // trigger reflow
+    toast.offsetHeight;
+    
+    toast.classList.add('show');
+    
+    const closeBtn = toast.querySelector('.toast-close');
+    closeBtn.addEventListener('click', () => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 400);
+    });
+    
+    setTimeout(() => {
+      if (toast.parentNode) {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 400);
+      }
+    }, 3000);
+  }
+};
+
 if (typeof window !== 'undefined') {
   window.CRMApp = CRMApp;
+  window.CRMToast = CRMToast;
 }

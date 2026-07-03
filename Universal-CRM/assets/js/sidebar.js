@@ -62,6 +62,12 @@ const SidebarNav = {
       </div>
     `).join('');
 
+    const isImageAvatar = user.avatar && (user.avatar.startsWith('data:image/') || user.avatar.startsWith('http'));
+    const avatarStyle = isImageAvatar 
+      ? `style="background-image: url(${user.avatar}); background-size: cover; background-position: center;"`
+      : '';
+    const avatarContent = isImageAvatar ? '' : (user.avatar || 'SM');
+
     return `
       <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
         <i class="fa-solid fa-bars"></i>
@@ -91,7 +97,7 @@ const SidebarNav = {
         <button class="toggle-switch" id="darkModeToggle" aria-label="Toggle dark mode" role="switch" aria-checked="false"></button>
         <div class="dropdown">
           <button class="navbar-profile" id="profileDropdownBtn" aria-label="User menu" aria-expanded="false">
-            <div class="profile-avatar">${user.avatar}</div>
+            <div class="profile-avatar" ${avatarStyle}>${avatarContent}</div>
             <div class="profile-info">
               <div class="profile-name">${user.name}</div>
               <div class="profile-role">${user.role}</div>
@@ -122,6 +128,12 @@ const SidebarNav = {
     }
     if (topNavbar) {
       topNavbar.innerHTML = this.renderNavbar();
+    }
+
+    // Dynamic brand updating
+    const sidebarBrand = document.querySelector('.sidebar-brand');
+    if (sidebarBrand && typeof CRMData !== 'undefined' && CRMData.company && CRMData.company.name) {
+      sidebarBrand.textContent = CRMData.company.name;
     }
 
     this.bindEvents();
